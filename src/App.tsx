@@ -28,7 +28,7 @@ function App() {
             <circle cx={80} cy={350} r={10} fill="#E8400C" />
           </g>
         </svg>
-        <div className='max-w-4xl w-full max-h-180 bg-white rounded-3xl p-10 shadow-lg relative z-10'>
+        <div className='max-w-4xl w-full bg-white rounded-3xl p-5 md:p-10 shadow-lg relative z-10 overflow-hidden'>
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
             <g opacity={0.05} stroke="#888" strokeWidth="6">
               <circle cx={950} cy={50} r={180} fill="none" />
@@ -45,14 +45,14 @@ function App() {
               <circle cx={80} cy={550} r={12} fill="#888" />
             </g>
           </svg>
-          <div className='flex flex-row relative z-10 items-baseline justify-baseline gap-20'>
+          <div className='flex flex-col lg:flex-row relative z-10 items-baseline justify-baseline gap-8 lg:gap-40'>
 
           {/* left-section */}
-          <div className='flex flex-col flex-1 items-baseline justify-baseline'>
+          <div className='flex flex-col w-full lg:flex-1 min-w-0 items-center lg:items-baseline'>
 
             {/* Name-section */}
-            <div className='flex flex-col items-baseline justify-baseline gap-1.5 mb-8 ml-5'>
-              <div className='flex flex-row gap-1 '>
+            <div className='flex flex-col items-center lg:items-baseline gap-1.5 mb-8 ml-5'>
+              <div className='flex flex-row gap-1 items-baseline'>
                 <h1 className='text-xl font-bold'>Charmander</h1>
                 <p className='text-lg text-gray-500'>#004</p>
               </div>
@@ -65,11 +65,11 @@ function App() {
             </div>
 
             {/* evolutions-section */}
-            <div className='flex flex-col mt-5'>
+            <div className='flex flex-col mt-5 items-center lg:items-baseline'>
               <h1 className='text-sm font-bold'>Evolutions</h1>
-              <div className='flex flex-row mt-2 gap-5'>
+              <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-5 justify-center lg:justify-start'>
                 <div className='flex flex-col items-center gap-1.5'>
-                  <img src={charmander} alt="" className='rounded-full border-2 border-orange-400 max-h-30'/>
+                  <img src={charmander} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
                   <div className='flex flex-row gap-2'>
                     <p className='font-bold'>Charmander</p>
                     <p className='text-gray-500'>#004</p>
@@ -78,7 +78,7 @@ function App() {
                 </div>
                 
                 <div className='flex flex-col items-center gap-1.5'>
-                  <img src={chameleon} alt="" className='rounded-full border-2 border-orange-400 max-h-30'/>
+                  <img src={chameleon} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
                   <div className='flex flex-row gap-2'>
                     <p className='font-bold'>Chameleon</p>
                     <p className='text-gray-500'>#005</p>
@@ -87,7 +87,7 @@ function App() {
                 </div>
 
                 <div className='flex flex-col items-center gap-1.5'>
-                  <img src={charizard} alt="" className='rounded-full border-2 border-orange-400 max-h-30'/>
+                  <img src={charizard} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
                   <div className='flex flex-row gap-2'>
                     <p className='font-bold'>Charizard</p>
                     <p className='text-gray-500'>#006</p>
@@ -102,10 +102,10 @@ function App() {
           </div>
 
           {/* right-section */}
-          <div className="flex flex-1 flex-col">
+          <div className="flex w-full max-w-md lg:max-w-none mx-auto lg:mx-0 lg:flex-1 flex-col min-w-0">
 
             {/* categories-section */}
-            <div className='flex flex-row gap-5'>
+            <div className='flex flex-row gap-5 justify-center md:justify-baseline'>
               <div className='flex items-center px-2 font-bold border-b-2 border-b-orange-500 text-sm'>About</div>
               <p className='text-gray-500 text-sm'>Moves</p>
               <p className='text-gray-500 text-sm'>Episodes</p>
@@ -113,9 +113,9 @@ function App() {
             </div>
 
             {/* weaknesses-section */}
-            <div>
-              <h1 className='text-sm font-bold mt-3'>Weaknesses</h1>
-              <div className='flex flex-row mt-2 gap-2'>
+            <div className='flex flex-col gap-5 items-center lg:items-start'>
+              <h1 className='text-sm font-bold mt-5'>Weaknesses</h1>
+              <div className='flex flex-row mt-1 gap-2'>
                 <div className='bg-[#4694c5] text-white flex rounded-4xl items-center justify-center py-1 px-5 text-sm'>Water</div>
                 <div className='bg-[#f7de41] flex rounded-4xl items-center justify-center py-1 px-5 text-sm'>Ground</div>
                 <div className='bg-[#a38c22] flex rounded-4xl items-center justify-center py-1 px-5 text-sm'>Rock</div>
@@ -123,22 +123,22 @@ function App() {
             </div>
 
             {/* story-section */}
-            <div>
+            <div className='flex flex-col gap-5 items-center lg:items-start'>
               <h1 className='text-sm font-bold mt-3'>Story</h1>
               <p className=' mt-2 text-sm'>From the time it is born, a flame burns at the tip of its tail. Its life would end if the flame were to go out. It has a preference for hot things. When it rains, steam is said to spout from the tip of its tail</p>
             </div>
 
             {/* version-section */}
-            <div>
+            <div className='flex flex-col gap-3 items-center lg:items-start'>
               <h1 className='text-sm font-bold mt-3'>Versions</h1>
-              <div className='flex flex-row gap-10 mt-3'>
+              <div className='flex flex-row gap-10 mt-1 mb-2'>
                 <div className='border-orange-500 border-2 rounded-4xl px-4 text-sm'>Normal</div>
                 <div className='text-sm'>Shiny</div>
               </div>
             </div>
 
             {/* specs-section */}
-            <div className='flex flex-col gap-2 justify-baseline items-baseline'>
+            <div className='flex flex-col gap-2 items-center lg:items-start'>
               <div className='flex flex-row mt-3 gap-2'>
                 <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25'>
                   <h1 className='text-sm font-bold '>Height</h1>
