@@ -167,10 +167,10 @@ function App() {
             </div>
 
             {/* stats-section */}
-            <div className='flex flex-col mt-5 gap mr-5'>
+            <div className='flex flex-col mt-5 mr-5 items-center lg:items-start w-full'>
               <h1 className='font-bold '>Stats</h1>
               <div className='flex flex-col gap-3'>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>HP</h2>
                   <p className='text-sm'>45</p>
                   <div className='col-span-2'>
@@ -179,7 +179,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>Attack</h2>
                   <p className='text-sm'>60</p>
                   <div className='col-span-2'>
@@ -188,7 +188,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>Defense</h2>
                   <p className='text-sm'>48</p>
                   <div className='col-span-2'>
@@ -197,7 +197,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>Sp.Attack</h2>
                   <p className='text-sm'>66</p>
                   <div className='col-span-2'>
@@ -206,7 +206,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>Sp.Defense</h2>
                   <p className='text-sm'>66</p>
                   <div className='col-span-2'>
@@ -215,7 +215,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className='grid grid-cols-4 justify-center items-center'>
+                <div className='grid grid-cols-4 gap-x-3 justify-center items-center'>
                   <h2 className='text-sm'>Speed</h2>
                   <p className='text-sm'>45</p>
                   <div className='col-span-2'>
