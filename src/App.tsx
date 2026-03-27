@@ -48,55 +48,61 @@ function App() {
           <div className='flex flex-col lg:flex-row relative z-10 items-baseline justify-baseline gap-8 lg:gap-40'>
 
           {/* left-section */}
-          <div className='flex flex-col w-full lg:flex-1 min-w-0 items-center lg:items-baseline'>
+          <div className='flex flex-col w-full lg:flex-1 min-w-0 items-center lg:items-baseline lg:mr-15'>
 
             {/* Name-section */}
             <div className='flex flex-col items-center lg:items-baseline gap-1.5 mb-8 ml-5'>
-              <div className='flex flex-row gap-1 items-baseline'>
+              <div className='flex flex-row gap-1 items-center'>
                 <h1 className='text-xl font-bold'>Charmander</h1>
-                <p className='text-lg text-gray-500'>#004</p>
+                <span className='bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#4</span>
               </div>
-              <div className='bg-orange-500 flex rounded-4xl items-center justify-center py-1 px-0.5 w-15'>Fire</div>
+              <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-0.5 w-15'>Fire</div>
             </div>
 
             {/* img-section */}
-            <div>
-              <img src={charmander} alt="" className='max-h-75'/>
+            <div style={{ background: 'radial-gradient(circle, #ff9842 0%, #ffffff 65%)' }}>
+              <img src={charmander} alt="" className='max-h-75 mt-5'/>
             </div>
 
             {/* evolutions-section */}
-            <div className='flex flex-col mt-5 items-center lg:items-baseline'>
+            <div className='flex flex-col mt-5 items-center lg:items-baseline lg:mt-12'>
               <h1 className='text-sm font-bold'>Evolutions</h1>
-              <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-5 justify-center lg:justify-start'>
-                <div className='flex flex-col items-center gap-1.5'>
-                  <img src={charmander} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
-                  <div className='flex flex-row gap-2'>
-                    <p className='font-bold'>Charmander</p>
-                    <p className='text-gray-500'>#004</p>
+              <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-3 justify-center lg:justify-start'>
+
+                <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-7 justify-center lg:justify-start'>
+
+                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
+                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#4</span>
+                    <img src={charmander} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
+                    <div className='flex flex-row gap-2'>
+                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Charmander</p>
+                    </div>
+                    <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
                   </div>
-                  <div className='bg-orange-500 flex rounded-4xl items-center justify-center py-1 px-3 '>Fire</div>               
-                </div>
-                
-                <div className='flex flex-col items-center gap-1.5'>
-                  <img src={chameleon} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
-                  <div className='flex flex-row gap-2'>
-                    <p className='font-bold'>Chameleon</p>
-                    <p className='text-gray-500'>#005</p>
+
+                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
+                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#5</span>
+                    <img src={chameleon} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
+                    <div className='flex flex-row gap-2'>
+                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Chameleon</p>
+                    </div>
+                    <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
                   </div>
-                  <div className='bg-orange-500 flex rounded-4xl items-center justify-center py-1 px-3 '>Fire</div>               
+
+                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
+                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#6</span>
+                    <img src={charizard} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
+                    <div className='flex flex-row gap-2'>
+                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Charizard</p>
+                    </div>
+                    <div className='flex flex-row gap-2'>
+                      <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
+                      <div className='bg-[#4694c5] text-white flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Flying</div>
+                    </div>
+                  </div>
+
                 </div>
 
-                <div className='flex flex-col items-center gap-1.5'>
-                  <img src={charizard} alt="" className='rounded-full border-2 border-orange-400 max-h-20 md:max-h-30'/>
-                  <div className='flex flex-row gap-2'>
-                    <p className='font-bold'>Charizard</p>
-                    <p className='text-gray-500'>#006</p>
-                  </div>
-                  <div className='flex flex-row gap-2'>
-                    <div className='bg-orange-500 flex rounded-4xl items-center justify-center py-1 px-3 '>Fire</div>
-                    <div className='bg-blue-300 flex rounded-4xl items-center justify-center py-1 px-3 '>Flying</div>
-                  </div>               
-                </div>
               </div>
             </div>
           </div>
@@ -107,9 +113,9 @@ function App() {
             {/* categories-section */}
             <div className='flex flex-row gap-5 justify-center md:justify-baseline'>
               <div className='flex items-center px-2 font-bold border-b-2 border-b-orange-500 text-sm'>About</div>
-              <p className='text-gray-500 text-sm'>Moves</p>
-              <p className='text-gray-500 text-sm'>Episodes</p>
-              <p className='text-gray-500 text-sm'>Cards</p>
+              <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Moves</p>
+              <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Episodes</p>
+              <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Cards</p>
             </div>
 
             {/* weaknesses-section */}
@@ -138,30 +144,34 @@ function App() {
             </div>
 
             {/* specs-section */}
-            <div className='flex flex-col gap-2 items-center lg:items-start'>
-              <div className='flex flex-row flex-wrap justify-center lg:justify-start mt-3 gap-2'>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
+            <div className='flex flex-col gap-2 items-center lg:items-start w-full'>
+              <div className='grid grid-cols-3 mt-3 gap-2 w-full'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
                   <h1 className='text-sm font-bold'>Height</h1>
                   <p className='text-xs'>0.6 m</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-8 py-2 w-25 lg:flex-1'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
                   <h1 className='text-sm font-bold'>Category</h1>
                   <p className='text-xs'>Lizard</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
                   <h1 className='text-sm font-bold'>Gender</h1>
                   <div className='flex flex-row'>
                     <p className='text-xs'>♂️</p>
                     <p className='text-xs'>♀️</p>
                   </div>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
-                  <h1 className='text-sm font-bold'>Weight</h1>
-                  <p className='text-xs'>8.5 kg</p>
-                </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
-                  <h1 className='text-sm font-bold'>Abilities</h1>
-                  <p className='text-xs'>Blaze</p>
+
+                {/* Weight et Abilities : col-span-3 + flex centré */}
+                <div className='col-span-3 flex flex-row gap-2 justify-center'>
+                  <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2 w-1/3'>
+                    <h1 className='text-sm font-bold'>Weight</h1>
+                    <p className='text-xs'>8.5 kg</p>
+                  </div>
+                  <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2 w-1/3'>
+                    <h1 className='text-sm font-bold'>Abilities</h1>
+                    <p className='text-xs'>Blaze</p>
+                  </div>
                 </div>
               </div>
             </div>
