@@ -123,9 +123,9 @@ function App() {
             </div>
 
             {/* story-section */}
-            <div className='flex flex-col gap-5 items-center lg:items-start'>
-              <h1 className='text-sm font-bold mt-3'>Story</h1>
-              <p className=' mt-2 text-sm'>From the time it is born, a flame burns at the tip of its tail. Its life would end if the flame were to go out. It has a preference for hot things. When it rains, steam is said to spout from the tip of its tail</p>
+            <div className='flex flex-col gap-2 items-center lg:items-start'>
+              <h1 className='text-sm font-bold mt-4'>Story</h1>
+              <p className=' text-sm text-center'>From the time it is born, a flame burns at the tip of its tail. Its life would end if the flame were to go out. It has a preference for hot things. When it rains, steam is said to spout from the tip of its tail</p>
             </div>
 
             {/* version-section */}
@@ -139,29 +139,27 @@ function App() {
 
             {/* specs-section */}
             <div className='flex flex-col gap-2 items-center lg:items-start'>
-              <div className='flex flex-row mt-3 gap-2'>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25'>
-                  <h1 className='text-sm font-bold '>Height</h1>
+              <div className='flex flex-row flex-wrap justify-center lg:justify-start mt-3 gap-2'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
+                  <h1 className='text-sm font-bold'>Height</h1>
                   <p className='text-xs'>0.6 m</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-8 py-2 w-25'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-8 py-2 w-25 lg:flex-1'>
                   <h1 className='text-sm font-bold'>Category</h1>
                   <p className='text-xs'>Lizard</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
                   <h1 className='text-sm font-bold'>Gender</h1>
                   <div className='flex flex-row'>
                     <p className='text-xs'>♂️</p>
                     <p className='text-xs'>♀️</p>
                   </div>
                 </div>
-              </div>
-              <div className='flex flex-row gap-2'>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
                   <h1 className='text-sm font-bold'>Weight</h1>
                   <p className='text-xs'>8.5 kg</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25'>
+                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#fdf0ef] rounded-2xl px-5 py-2 w-25 lg:flex-1'>
                   <h1 className='text-sm font-bold'>Abilities</h1>
                   <p className='text-xs'>Blaze</p>
                 </div>
