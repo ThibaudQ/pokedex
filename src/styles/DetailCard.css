@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+.pokeball-top {
+  fill: #FF6B6B;
+  opacity: 0.1;
+}
+
+.pokeball-bottom {
+  fill: white;
+  opacity: 0.1;
+}
+
+.pokeball-line {
+  stroke: black;
+}
+
+.pokeball-center {
+  fill: white;
+  opacity: 0.1;
+}

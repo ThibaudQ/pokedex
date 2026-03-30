@@ -1,20 +1,19 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 
-.pokeball-top {
-  fill: #FF6B6B;
-  opacity: 0.1;
+.font-title {
+  font-family: 'Audiowide', sans-serif;
 }
 
-.pokeball-bottom {
-  fill: white;
-  opacity: 0.1;
+.glow {
+  text-shadow:
+    0 0 5px #00E5FF,
+    0 0 10px #00E5FF,
+    0 0 20px #00E5FF;
 }
 
-.pokeball-line {
-  stroke: black;
-}
-
-.pokeball-center {
-  fill: white;
-  opacity: 0.1;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
