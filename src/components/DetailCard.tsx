@@ -2,47 +2,17 @@ import '../styles/DetailCard.css'
 import charmander from '../assets/004.png'
 import chameleon from '../assets/005.png'
 import charizard from '../assets/006.png'
+import PokeBallBgLarge from '../assets/PokeBallBgLarge'
+import PokeBallCardBg from '../assets/PokeBallCardBg'
 
 
 const DetailCard = () => {
     return (
         <div className='flex items-center justify-center min-h-screen bg-orange-100 p-5 relative overflow-hidden'
       style={{ background: "linear-gradient(135deg, #FF9741, #FFCB75)" }}>
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
-          {/* Grande pokeball en haut à droite */}
-          <g opacity={0.12} stroke="#E8400C" strokeWidth="6">
-            <circle cx={500} cy={50} r={130} fill="white" fillOpacity={0.15} />
-            <path d="M 370 50 a 130 130 0 0 1 260 0" fill="#E8400C" fillOpacity={0.4} />
-            <line x1={370} y1={50} x2={630} y2={50} strokeWidth="7" />
-            <circle cx={500} cy={50} r={28} fill="white" strokeWidth="7" />
-            <circle cx={500} cy={50} r={13} fill="#E8400C" />
-          </g>
-          {/* Petite pokeball en bas à gauche */}
-          <g opacity={0.10} stroke="#E8400C" strokeWidth="5">
-            <circle cx={80} cy={350} r={100} fill="white" fillOpacity={0.15} />
-            <path d="M -20 350 a 100 100 0 0 1 200 0" fill="#E8400C" fillOpacity={0.4} />
-            <line x1={-20} y1={350} x2={180} y2={350} strokeWidth="6" />
-            <circle cx={80} cy={350} r={22} fill="white" strokeWidth="6" />
-            <circle cx={80} cy={350} r={10} fill="#E8400C" />
-          </g>
-        </svg>
+        <PokeBallBgLarge /> {/*svg de fond*/}
         <div className='max-w-4xl w-full bg-white rounded-3xl p-5 md:p-10 shadow-lg relative z-10 overflow-hidden'>
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
-            <g opacity={0.05} stroke="#888" strokeWidth="6">
-              <circle cx={950} cy={50} r={180} fill="none" />
-              <path d="M 770 50 a 180 180 0 0 1 360 0" fill="#888" />
-              <line x1={770} y1={50} x2={1130} y2={50} strokeWidth="8" />
-              <circle cx={950} cy={50} r={40} fill="white" stroke="#888" strokeWidth="8" />
-              <circle cx={950} cy={50} r={18} fill="#888" />
-            </g>
-            <g opacity={0.04} stroke="#888" strokeWidth="5">
-              <circle cx={80} cy={550} r={120} fill="none" />
-              <path d="M -40 550 a 120 120 0 0 1 240 0" fill="#888" />
-              <line x1={-40} y1={550} x2={200} y2={550} strokeWidth="6" />
-              <circle cx={80} cy={550} r={26} fill="white" stroke="#888" strokeWidth="6" />
-              <circle cx={80} cy={550} r={12} fill="#888" />
-            </g>
-          </svg>
+          <PokeBallCardBg />
           <div className='flex flex-col lg:flex-row relative z-10 items-baseline justify-baseline gap-8 lg:gap-40'>
 
           {/* left-section */}

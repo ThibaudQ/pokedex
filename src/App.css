@@ -5,15 +5,4 @@
   font-family: 'Audiowide', sans-serif;
 }
 
-.glow {
-  text-shadow:
-    0 0 5px #00E5FF,
-    0 0 10px #00E5FF,
-    0 0 20px #00E5FF;
-}
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}

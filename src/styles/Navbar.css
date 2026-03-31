@@ -1,3 +1,23 @@
 @import "tailwindcss";
 @import '../app.css';
 @import '../index.css';
+
+.pokedex-title {
+  color: #963D54;
+  text-shadow: 
+    -1px -1px 0 #FFFFFF,
+    1px -1px 0 #FFFFFF,
+    -1px 1px 0 #FFFFFF,
+    1px 1px 0 #FFFFFF,
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  animation: titleGlow 2s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+  0%, 100% {
+    filter: drop-shadow(0 2px 4px rgba(150, 61, 84, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 4px 12px rgba(150, 61, 84, 0.6));
+  }
+}

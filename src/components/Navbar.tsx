@@ -8,7 +8,7 @@ const Navbar = () => {
             <div >
                 <img src={ronflex} alt="" className='max-w-30 max-h-30'/>
             </div>
-            <h1 className='font-title text-4xl font-extrabold tracking-wide text-white'>Pokedex</h1>
+            <h1 className='font-title text-4xl font-extrabold tracking-wide pokedex-title'>Pokedex</h1>
             <div >
                 <img src={mewtwo} alt="" className='max-w-30 max-h-30'/>
             </div>
