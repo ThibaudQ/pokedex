@@ -1,5 +1,6 @@
 import '../styles/MainPage.css'
-import Navbar from './Navbar';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import charmander from '../assets/004.png'
 import { Link } from 'react-router-dom';
 import PokeBallBgLarge from '../assets/PokeBallBgLarge';
@@ -20,9 +21,10 @@ const MainPage = () => {
                             <h1 className='text-xl font-bold text-[#2B2D42]'>Charmander</h1>
                         </div>
                     </Link>
-                    
+
                 </div>
             </div>
+            <footer className='relative'><Footer /></footer>
         </div>
     );
 }

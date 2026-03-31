@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
-import MainPage from '../components/MainPage';
+import MainPage from '../pages/MainPage';
 import DetailCard from '../components/DetailCard';
 
 const router = createBrowserRouter([
