@@ -5,23 +5,21 @@ import mewtwo from '../assets/mewtwo.png'
 const Navbar = () => {
 
     return (
-        <div className='flex flex-row justify-between items-center p-6' bg-transparent>
-            <div className='flex flex-row items-center gap-4'>
-                <img src={ronflex} alt="" className='max-w-30 max-h-30'/>
-                <h1 className='font-title text-4xl font-extrabold tracking-wide pokedex-title'>Pokedex</h1>
+        <div className='flex flex-wrap justify-between items-center p-4 sm:p-6 gap-4'>
+            <div className='flex flex-row items-center gap-2 sm:gap-4'>
+                <img src={ronflex} alt="Ronflex" className='w-8 h-8 sm:w-20 sm:h-20 lg:w-30 lg:h-30'/>
+                <h1 className='font-title text-lg sm:text-3xl lg:text-4xl font-extrabold tracking-wide pokedex-title'>Pokedex</h1>
             </div>
             
-            <div className='flex flex-row items-center'>
+            <div className='flex flex-row items-center gap-2 sm:gap-4 w-full sm:w-auto'>
                 <input
                     type="text"
-                    placeholder="Rechercher un Pokémon..."
-                    className="input input-bordered w-full md:w-72"
+                    placeholder="Rechercher..."
+                    className="input input-bordered w-full sm:w-72 text-xs sm:text-base px-2 sm:px-4"
                 />
-                <img src={mewtwo} alt="" className='max-w-30 max-h-30'/>
+                <img src={mewtwo} alt="Mewtwo" className='w-8 h-8 sm:w-20 sm:h-20 lg:w-30 lg:h-30 shrink-0'/>
             </div>
         </div>
-            
-        
     )
 }
 
