@@ -7,6 +7,8 @@ import PokemonCard from '../components/PokemonCard';
 const MainPage = () => {
     const pokemons = Array.from({ length: 151 }, (_, i) => ({ id: i + 1 }));  //Pour ne pas refaire de fetch ici, tableau de 151 pokemons pour afficher les cartes
 
+    
+
     return (
         
         <div className='min-h-screen flex flex-col relative' style={{ background: "linear-gradient(135deg, #E63946, #F1FAEE)" }}>

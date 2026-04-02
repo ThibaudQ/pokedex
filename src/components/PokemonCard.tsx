@@ -1,21 +1,9 @@
 import useSWR from 'swr';
 import { Link } from 'react-router-dom';
 import Frame from './Frame';
+import type {PokemonDetails, PokemonCardProps } from '../interfaces/pokemonInterfaces';
 
-interface PokemonType {
-    type: {
-        name: string;
-    };
-}
 
-interface PokemonDetails {
-    name: string;
-    types: PokemonType[];
-}
-
-interface PokemonCardProps {
-    id: number;
-}
 
 const fetcher = (url: string) => fetch(url).then(res => res.json()); // Fonction de fetch générique SWR qui retourne les données JSON d'une URL donnée
 
@@ -28,6 +16,7 @@ const PokemonCard = ({ id }: PokemonCardProps) => {
     const types = details?.types?.map((t) => t.type.name) || []; 
     const pokemonName = details?.name ? details.name.charAt(0).toUpperCase() + details.name.slice(1) : 'Pokémon';
     const image = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
 
     return (
         <Link to={`/detail/${id}`} className='hover:scale-105 hover:transition-transform duration-300'>

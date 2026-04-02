@@ -4,7 +4,7 @@ import DetailCard from '../components/DetailCard';
 
 const router = createBrowserRouter([
   { path: '/', element: <MainPage /> },
-  { path: '/detail', element: <DetailCard /> },
+  { path: '/detail/:id', element: <DetailCard /> },
 ]);
 
 export default router;
