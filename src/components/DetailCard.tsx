@@ -1,8 +1,5 @@
 import '../styles/DetailCard.css'
 import { Link, useParams } from 'react-router-dom';
-import charmander from '../assets/004.png'
-import chameleon from '../assets/005.png'
-import charizard from '../assets/006.png'
 import PokeBallBgLarge from '../assets/PokeBallBgLarge'
 import PokeBallCardBg from '../assets/PokeBallCardBg'
 import useSWR from 'swr';
@@ -17,11 +14,27 @@ const DetailCard = () => {
 
   const { id } = useParams(); 
 
-  const { data: details, error, isLoading } = useSWR(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
+  const { data: details, error: detailsError, isLoading: detailsLoading } = useSWR(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
 
   {/* Fetch pokemon-species */}
 
   const { data: speciesData } = useSWR(details ? `https://pokeapi.co/api/v2/pokemon-species/${details.id}` : null, fetcher);
+
+  {/* Fetch Evolutions */}
+
+  const evolutionChainUrl = speciesData?.evolution_chain?.url;
+  const { data: evolutionData, error: evolutionError, isLoading: evolutionLoading } = useSWR(
+    evolutionChainUrl ?? null,
+    fetcher
+  );
+
+  const chain = evolutionData?.chain;
+
+  const evolutionSpecies = [
+    chain?.species,
+    chain?.evolves_to?.[0]?.species,
+    chain?.evolves_to?.[0]?.evolves_to?.[0]?.species,
+  ].filter(Boolean) as Array<{ name: string; url: string }>;
 
   const primaryType = details?.types?.[0]?.type.name;
   const { data: weaknessData } = useSWR<TypeApiResponse>(
@@ -29,8 +42,10 @@ const DetailCard = () => {
     fetcher
   );
 
-  if(error) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
-  if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>; 
+  if(detailsError) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
+  if (detailsLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>; 
+  if (evolutionError) return <div className='flex items-center justify-center p-5'>Erreur de chargement des évolutions</div>;
+  if (evolutionLoading) return <div className='flex items-center justify-center p-5'>Chargement des évolutions...</div>; 
 
   const pokemonName = details?.name ? details.name.charAt(0).toUpperCase() + details.name.slice(1) : 'Pokémon';
   const pokemonId = details?.id ? details.id : 'N/A';
@@ -67,6 +82,26 @@ const DetailCard = () => {
     'mixed';
     
   const pokemonWeaknesses = weaknessData?.damage_relations?.double_damage_from?.map((type) => type.name) || [];
+
+
+  {/* Evolutions */}
+  const getIdFromSpeciesUrl = (url: string) => {
+    const parts = url.split('/').filter(Boolean);
+    const value = Number(parts[parts.length - 1]); // Extraire le dernier segment de l'URL et le convertir en nombre
+    return Number.isFinite(value) ? value : null;
+  };
+
+  const evolutionItems = evolutionSpecies.map((species) => {
+    const evoId = getIdFromSpeciesUrl(species.url);
+    return {
+      id: evoId,
+      name: species.name.charAt(0).toUpperCase() + species.name.slice(1),
+      image: evoId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${evoId}.png` : '',
+    };
+  });
+  
+
+
 
     return (
         <div className='flex items-center justify-center min-h-screen bg-orange-100 p-5 relative overflow-hidden'
@@ -106,36 +141,30 @@ const DetailCard = () => {
               <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-3 justify-center lg:justify-start'>
 
                 <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-7 justify-center lg:justify-start'>
-
-                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
-                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#4</span>
-                    <img src={charmander} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
-                    <div className='flex flex-row gap-2'>
-                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Charmander</p>
+                  {evolutionItems.map((evo) => (
+                    <div
+                      key={evo.id ?? evo.name}
+                      className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'
+                    >
+                      <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>
+                        #{evo.id ?? 'N/A'}
+                      </span>
+                      <img
+                        src={evo.image}
+                        alt={evo.name}
+                        className='max-h-20 md:max-h-30 group-hover:scale-110'
+                        style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}
+                      />
+                      <div className='flex flex-row gap-2'>
+                        <p
+                          className='font-bold rounded-2xl py-1 px-3 text-sm lg:text-base'
+                          style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}
+                        >
+                          {evo.name}
+                        </p>
+                      </div>
                     </div>
-                    <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
-                  </div>
-
-                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
-                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#5</span>
-                    <img src={chameleon} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
-                    <div className='flex flex-row gap-2'>
-                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Chameleon</p>
-                    </div>
-                    <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
-                  </div>
-
-                  <div className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'>
-                    <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#6</span>
-                    <img src={charizard} alt="" className='max-h-20 md:max-h-30 group-hover:scale-110' style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}/>
-                    <div className='flex flex-row gap-2'>
-                      <p className='font-bold   rounded-2xl py-1 px-3 text-sm lg:text-base' style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}>Charizard</p>
-                    </div>
-                    <div className='flex flex-row gap-2'>
-                      <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Fire</div>
-                      <div className='bg-[#4694c5] text-white flex rounded-4xl items-center justify-center py-1 px-3 mt-2'>Flying</div>
-                    </div>
-                  </div>
+                  ))}
 
                 </div>
 
