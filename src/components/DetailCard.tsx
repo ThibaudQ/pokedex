@@ -1,9 +1,32 @@
 import '../styles/DetailCard.css'
-import { Link, useParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import PokeBallBgLarge from '../assets/PokeBallBgLarge'
 import PokeBallCardBg from '../assets/PokeBallCardBg'
 import useSWR from 'swr';
 import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse } from '../interfaces/pokemonInterfaces';
+
+const typeColors: Record<string, string> = {
+  normal: '#A8A878',
+  fire: '#F08030',
+  water: '#6890F0',
+  electric: '#F8D030',
+  grass: '#78C850',
+  ice: '#98D8D8',
+  fighting: '#C03028',
+  poison: '#A040A0',
+  ground: '#E0C068',
+  flying: '#A890F0',
+  psychic: '#F85888',
+  bug: '#A8B820',
+  rock: '#B8A038',
+  ghost: '#705898',
+  dragon: '#7038F8',
+  dark: '#705848',
+  steel: '#B8B8D0',
+  fairy: '#EE99AC',
+};
+
+const getTypeColor = (type: string): string => typeColors[type.toLowerCase()] || '#E63946';
 
 
 
@@ -13,6 +36,9 @@ const fetcher = (url: string) => fetch(url).then(res => res.json());
 const DetailCard = () => {
 
   const { id } = useParams(); 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const fromPage = location.state?.fromPage || 1; 
 
   const { data: details, error: detailsError, isLoading: detailsLoading } = useSWR(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
 
@@ -49,8 +75,9 @@ const DetailCard = () => {
 
   const pokemonName = details?.name ? details.name.charAt(0).toUpperCase() + details.name.slice(1) : 'Pokémon';
   const pokemonId = details?.id ? details.id : 'N/A';
-  const pokemonTypes = details?.types?.map((t: PokemonType) => t.type.name) || [];
+  const pokemonTypes: string[] = details?.types?.map((t: PokemonType) => t.type.name) ?? [];
   const pokemonImage = details ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${details.id}.png` : '';
+  const primaryTypeColor = getTypeColor(primaryType ?? 'normal');
 
   const pokemonHeight = details?.height ? (details.height / 10).toFixed(1) : '0';  // convertir en mètres
   const pokemonWeight = details?.weight ? (details.weight / 10).toFixed(1) : '0';  // convertir en kg
@@ -105,16 +132,28 @@ const DetailCard = () => {
 
     return (
         <div className='flex items-center justify-center min-h-screen bg-orange-100 p-5 relative overflow-hidden'
-      style={{ background: "linear-gradient(135deg, #FF9741, #FFCB75)" }}>
-        <PokeBallBgLarge /> {/*svg de fond*/}
+      style={{ background: `linear-gradient(135deg, ${primaryTypeColor}, ${primaryTypeColor}99)` }}>
+        <PokeBallBgLarge color={primaryTypeColor} /> {/*svg de fond*/}
         <div className='max-w-4xl w-full bg-white rounded-3xl p-5 md:p-10 shadow-lg relative z-10 overflow-hidden'>
-          <Link
-            to='/'
-            className='absolute left-1/2 top-3 z-20 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#ffcb75] text-lg font-bold text-white shadow-md transition-transform hover:scale-105 hover:bg-[#ff9842] md:top-4 md:h-10 md:w-10 md:text-2xl'
+          <button
+            onClick={() => navigate(`/?page=${fromPage}`)}
+            className='absolute left-1/2 top-3 z-20 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-white shadow-md transition-all hover:scale-105 hover:brightness-110 md:top-4 md:h-10 md:w-10 max-[1023px]:left-4 max-[1023px]:translate-x-0'
+            style={{ backgroundColor: primaryTypeColor }}
             aria-label="Retour à l'accueil"
           >
-            ←
-          </Link>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className='h-4 w-4 md:h-5 md:w-5'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2.5'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            >
+              <path d='M15 18l-6-6 6-6' />
+            </svg>
+          </button>
           <PokeBallCardBg />
           <div className='flex flex-col lg:flex-row relative z-10 items-baseline justify-baseline gap-8 lg:gap-40'>
 
@@ -125,13 +164,28 @@ const DetailCard = () => {
             <div className='flex flex-col items-center lg:items-baseline gap-1.5 mb-8 ml-5'>
               <div className='flex flex-row gap-1 items-center'>
                 <h1 className='text-xl font-bold'>{pokemonName}</h1>
-                <span className='bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>#{pokemonId}</span>
+                <span
+                  className='text-white text-xs font-bold rounded-full p-5 w-6 h-6 flex items-center justify-center z-10'
+                  style={{ backgroundColor: primaryTypeColor }}
+                >
+                  #{pokemonId}
+                </span>
               </div>
-              <div className='bg-[#ff9842] flex rounded-4xl items-center justify-center py-1 px-0.5 w-15'>{pokemonTypes}</div>
+              <div className='flex flex-row gap-2 flex-wrap items-center justify-center lg:justify-start'>
+                {pokemonTypes.map((type) => (
+                  <span
+                    key={type}
+                    className='text-xs font-bold text-white rounded-4xl py-1 px-3'
+                    style={{ backgroundColor: getTypeColor(type) }}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* img-section */}
-            <div style={{ background: 'radial-gradient(circle, #ff9842 0%, #ffffff 65%)' }}>
+            <div style={{ background: `radial-gradient(circle, ${primaryTypeColor} 0%, #ffffff 65%)` }}>
               <img src={pokemonImage} alt="" className='max-h-75 mt-5'/>
             </div>
 
@@ -146,19 +200,19 @@ const DetailCard = () => {
                       key={evo.id ?? evo.name}
                       className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'
                     >
-                      <span className='absolute top-0 right-0 bg-[#ff9842] text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10'>
+                      <span className='absolute top-0 right-0 p-4 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10' style={{ backgroundColor: primaryTypeColor }}>
                         #{evo.id ?? 'N/A'}
                       </span>
                       <img
                         src={evo.image}
                         alt={evo.name}
                         className='max-h-20 md:max-h-30 group-hover:scale-110'
-                        style={{ background: 'radial-gradient(circle, #ff9842 0%, transparent 65%)' }}
+                        style={{ background: `radial-gradient(circle, ${primaryTypeColor} 0%, transparent 75%)` }}
                       />
                       <div className='flex flex-row gap-2'>
                         <p
                           className='font-bold rounded-2xl py-1 px-3 text-sm lg:text-base'
-                          style={{ background: 'radial-gradient(ellipse, #ffcb75 0%, transparent 80%)' }}
+                          style={{ background: `radial-gradient(ellipse, ${primaryTypeColor} 0%, transparent 75%)` }}
                         >
                           {evo.name}
                         </p>
@@ -190,7 +244,8 @@ const DetailCard = () => {
                 {pokemonWeaknesses.map((weakness) => (
                   <div
                     key={weakness}
-                    className='bg-[#4694c5] text-white flex rounded-4xl items-center justify-center py-1 px-5 text-sm'
+                    className='text-white flex rounded-4xl items-center justify-center py-1 px-5 text-sm'
+                    style={{ backgroundColor: getTypeColor(weakness) }}
                   >
                     {weakness.charAt(0).toUpperCase() + weakness.slice(1)}
                   </div>
@@ -216,37 +271,35 @@ const DetailCard = () => {
             {/* specs-section */}
             <div className='flex flex-col gap-2 items-center lg:items-start w-full'>
               <div className='grid grid-cols-3 mt-3 gap-2 w-full'>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
-                  <h1 className='text-sm font-bold'>Height</h1>
-                  <p className='text-xs'>{pokemonHeight} m</p>
+                <div className='flex flex-col items-center justify-center gap-1.5  rounded-2xl px-3 py-2' style={{ backgroundColor: primaryTypeColor + "99" }}>
+                  <h1 className='text-sm font-bold text-center'>Height</h1>
+                  <p className='text-xs text-center'>{pokemonHeight} m</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
-                  <h1 className='text-sm font-bold'>Category</h1>
-                  <p className='text-xs'>{pokemonCategory}</p>
+                <div className='flex flex-col items-center justify-center gap-1.5  rounded-2xl px-3 py-2' style={{ backgroundColor: primaryTypeColor + "99" }}>
+                  <h1 className='text-sm font-bold text-center'>Category</h1>
+                  <p className='text-xs text-center'>{pokemonCategory}</p>
                 </div>
-                <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2'>
+                <div className='flex flex-col items-center justify-center gap-1.5  rounded-2xl px-3 py-2' style={{ backgroundColor: primaryTypeColor + "99" }}>
                   <h1 className='text-sm font-bold'>Gender</h1>
-                  <div className='flex flex-row gap-1 items-center'>
+                  <div className='flex flex-row gap-1 items-center text-center'>
                     {genderType === 'genderless' && <span className='text-xs font-bold'>◌</span>}
-                    {genderType === 'male' && <span className=''>♂️</span>}
-                    {genderType === 'female' && <span className=''>♀️</span>}
-                    {genderType === 'mixed' && (<>
-                                                  <span className='text-xs font-bold text-blue-600'>♂️</span>
-                                                  <span className='text-xs font-bold text-pink-500'>♀️</span>
-                                                </>
-                    )}
+                    {genderType === 'male' && <span className='text-center'>♂️</span>}
+                    {genderType === 'female' && <span className='text-center'>♀️</span>}
+                    {genderType === 'mixed' && (<><span className='text-xs font-bold text-center text-blue-600'>♂️</span>
+                                                  <span className='text-xs font-bold text-center text-pink-500'>♀️</span>
+                    </>)}
                   </div>
                 </div>
 
                 {/* Weight et Abilities : col-span-3 + flex centré */}
                 <div className='col-span-3 flex flex-row gap-2 justify-center'>
-                  <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2 w-1/3'>
+                  <div className='flex flex-col items-center justify-center gap-1.5  rounded-2xl px-3 py-2 w-1/3' style={{ backgroundColor: primaryTypeColor + "99" }}>
                     <h1 className='text-sm font-bold'>Weight</h1>
-                    <p className='text-xs'>{pokemonWeight} kg</p>
+                    <p className='text-xs text-center'>{pokemonWeight} kg</p>
                   </div>
-                  <div className='flex flex-col items-center justify-center gap-1.5 bg-[#ffcb75]/70 rounded-2xl px-3 py-2 w-1/3'>
-                    <h1 className='text-sm font-bold'>Abilities</h1>
-                    <p className='text-xs'>{pokemonAbilities}</p>
+                  <div className='flex flex-col items-center justify-center gap-1.5  rounded-2xl px-3 py-2 w-1/3' style={{ backgroundColor: primaryTypeColor + "99"}}>
+                    <h1 className='text-sm text-center font-bold'>Abilities</h1>
+                    <p className='text-xs text-center'>{pokemonAbilities}</p>
                   </div>
                 </div>
               </div>

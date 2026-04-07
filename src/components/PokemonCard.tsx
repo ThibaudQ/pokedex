@@ -5,10 +5,14 @@ import type {PokemonDetails, PokemonCardProps } from '../interfaces/pokemonInter
 
 
 
-const fetcher = (url: string) => fetch(url).then(res => res.json()); // Fonction de fetch générique SWR qui retourne les données JSON d'une URL donnée
+const fetcher = (url: string) => fetch(url).then(res => res.json());
 
-const PokemonCard = ({ id }: PokemonCardProps) => {
-    const { data: details, error, isLoading } = useSWR<PokemonDetails>(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher); // Fetch tous les pokémons par ID pour récupérer toutes les infos 
+interface PokemonCardPropsWithPage extends PokemonCardProps {
+    currentPage?: number;
+}
+
+const PokemonCard = ({ id, currentPage = 1 }: PokemonCardPropsWithPage) => {
+    const { data: details, error, isLoading } = useSWR<PokemonDetails>(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
 
     if(error) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
     if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>; 
@@ -19,7 +23,7 @@ const PokemonCard = ({ id }: PokemonCardProps) => {
 
 
     return (
-        <Link to={`/detail/${id}`} className='hover:scale-105 hover:transition-transform duration-300'>
+        <Link to={`/detail/${id}`} state={{ fromPage: currentPage }} className='hover:scale-105 hover:transition-transform duration-300'>
             <Frame grade={id} types={types}>
                 <div className='flex flex-col items-center p-5'>
                     <img src={image} alt={pokemonName} className='max-w-40 max-h-40' />
