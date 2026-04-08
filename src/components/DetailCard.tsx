@@ -204,9 +204,7 @@ const DetailCard = () => {
             {/* evolutions-section */}
             <div className='flex flex-col mt-5 items-center lg:items-baseline lg:mt-12'>
               <h1 className='text-sm font-bold'>Evolutions</h1>
-              <div className='flex flex-row flex-wrap mt-2 gap-2 lg:gap-3 justify-center lg:justify-start max-w-full'>
-
-                <div className='flex flex-row flex-wrap mt-2 gap-2 lg:gap-7 justify-center lg:justify-start max-w-full'>
+              <div className='mt-4 grid grid-cols-[repeat(3,max-content)] gap-x-7 gap-y-6 justify-center lg:justify-start w-full max-w-full'>
                   {evolutionItems.map((evo) => (
                     <button
                       type='button'
@@ -234,9 +232,6 @@ const DetailCard = () => {
                       </div>
                     </button>
                   ))}
-
-                </div>
-
               </div>
             </div>
           </div>
