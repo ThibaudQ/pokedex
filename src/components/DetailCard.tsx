@@ -1,7 +1,9 @@
 import '../styles/DetailCard.css'
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import PokeBallBgLarge from '../assets/PokeBallBgLarge'
 import PokeBallCardBg from '../assets/PokeBallCardBg'
+import TcgCards from './TcgCards';
 import useSWR from 'swr';
 import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse } from '../interfaces/pokemonInterfaces';
 
@@ -39,6 +41,7 @@ const DetailCard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const fromPage = location.state?.fromPage || 1; 
+  const [activeTab, setActiveTab] = useState<'about' | 'cards'>('about');
 
   const { data: details, error: detailsError, isLoading: detailsLoading } = useSWR(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
 
@@ -56,11 +59,20 @@ const DetailCard = () => {
 
   const chain = evolutionData?.chain;
 
-  const evolutionSpecies = [
-    chain?.species,
-    chain?.evolves_to?.[0]?.species,
-    chain?.evolves_to?.[0]?.evolves_to?.[0]?.species,
-  ].filter(Boolean) as Array<{ name: string; url: string }>;
+  type EvolutionNode = {
+    species: { name: string; url: string };
+    evolves_to: EvolutionNode[];
+  };
+
+  const collectEvolutionSpecies = (node?: EvolutionNode): Array<{ name: string; url: string }> => {
+    if (!node) return [];
+
+    const current = [node.species];
+    const children = node.evolves_to.flatMap((child) => collectEvolutionSpecies(child));
+    return [...current, ...children];
+  };
+
+  const evolutionSpecies = collectEvolutionSpecies(chain as EvolutionNode | undefined);
 
   const primaryType = details?.types?.[0]?.type.name;
   const { data: weaknessData } = useSWR<TypeApiResponse>(
@@ -192,13 +204,16 @@ const DetailCard = () => {
             {/* evolutions-section */}
             <div className='flex flex-col mt-5 items-center lg:items-baseline lg:mt-12'>
               <h1 className='text-sm font-bold'>Evolutions</h1>
-              <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-3 justify-center lg:justify-start'>
+              <div className='flex flex-row flex-wrap mt-2 gap-2 lg:gap-3 justify-center lg:justify-start max-w-full'>
 
-                <div className='flex flex-row flex-wrap lg:flex-nowrap mt-2 gap-2 lg:gap-7 justify-center lg:justify-start'>
+                <div className='flex flex-row flex-wrap mt-2 gap-2 lg:gap-7 justify-center lg:justify-start max-w-full'>
                   {evolutionItems.map((evo) => (
-                    <div
+                    <button
+                      type='button'
                       key={evo.id ?? evo.name}
-                      className='relative flex flex-col items-center gap-1 hover:cursor-pointer p-1.5 w-26 md:w-30 group'
+                      onClick={() => evo.id && navigate(`/detail/${evo.id}`, { state: { fromPage } })}
+                      disabled={!evo.id}
+                      className='relative flex flex-col items-center gap-1 p-1.5 w-26 md:w-30 group disabled:cursor-not-allowed'
                     >
                       <span className='absolute top-0 right-0 p-4 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10' style={{ backgroundColor: primaryTypeColor }}>
                         #{evo.id ?? 'N/A'}
@@ -217,7 +232,7 @@ const DetailCard = () => {
                           {evo.name}
                         </p>
                       </div>
-                    </div>
+                    </button>
                   ))}
 
                 </div>
@@ -231,11 +246,28 @@ const DetailCard = () => {
 
             {/* categories-section */}
             <div className='flex flex-row gap-5 justify-center md:justify-baseline'>
-              <div className='flex items-center px-2 font-bold border-b-2 border-b-orange-500 text-sm'>About</div>
+              <button
+                type='button'
+                onClick={() => setActiveTab('about')}
+                className={`px-2 pb-1 text-sm border-b-2 hover:cursor-pointer ${activeTab === 'about' ? 'border-b-orange-500 font-bold text-[#181818]' : 'border-b-transparent text-gray-500 hover:text-[#181818]'}`}>
+                About
+              </button>
               <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Moves</p>
               <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Episodes</p>
-              <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Cards</p>
+              <button
+                type='button'
+                onClick={() => setActiveTab('cards')}
+                className={`px-2 pb-1 text-sm border-b-2 hover:cursor-pointer ${activeTab === 'cards' ? 'border-b-orange-500 font-bold text-[#181818]' : 'border-b-transparent text-gray-500 hover:text-[#181818]'}`}>
+                Cards
+              </button>
             </div>
+
+            {activeTab === 'cards' ? (
+              <div className='mt-5'>
+                <TcgCards pokemonId={details?.id} pokemonName={pokemonName} />
+              </div>
+            ) : (
+              <>
 
             {/* weaknesses-section */}
             <div className='flex flex-col gap-5 items-center lg:items-start'>
@@ -371,6 +403,8 @@ const DetailCard = () => {
                 </div>
               </div>
             </div>
+              </>
+            )}
           </div>
         </div>
         </div>
