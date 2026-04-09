@@ -66,7 +66,7 @@ export default function Frame({ children, grade, types = [], pokemonName, primar
             className="text-lg font-semibold"
             style={{
               color: primaryTypeColor || "#E63946",
-              textShadow: "0 0 3px rgba(255, 255, 255, 0.8), -1px -1px 0 rgba(255, 255, 255, 0.5), 1px -1px 0 rgba(255, 255, 255, 0.5), -1px 1px 0 rgba(255, 255, 255, 0.5), 1px 1px 0 rgba(255, 255, 255, 0.5)"
+              filter: "drop-shadow(0.5px 0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(-0.5px -0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(0.5px -0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(-0.5px 0.5px 0 rgba(0, 0, 0, 0.3))"
             }}
           >
             {pokemonName}
