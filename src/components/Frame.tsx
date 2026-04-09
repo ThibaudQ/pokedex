@@ -1,9 +1,11 @@
 import { type ReactNode } from "react";
 
-interface FrameProps { //Props react = transporter des données d'un composant à un autre
-  children: ReactNode; //Permet de passer n'importe quel contenu (texte, images, autres composants) à l'intérieur du composant Frame
+interface FrameProps {
+  children: ReactNode;
   grade?: number | string;
   types?: string[];
+  pokemonName?: string;
+  primaryTypeColor?: string;
 }
 
 const typeColors: Record<string, string> = {
@@ -27,34 +29,64 @@ const typeColors: Record<string, string> = {
   fairy: '#EE99AC',
 };
 
-export default function Frame({ children, grade, types = [] }: FrameProps) {
+export default function Frame({ children, grade, types = [], pokemonName, primaryTypeColor }: FrameProps) {
   const getTypeColor = (type: string): string => typeColors[type.toLowerCase()] || '#E63946';
+  
   return (
-    <div className="p-1 rounded-2xl bg-[#ffd4d8] shadow-lg">
-      <div className="rounded-xl bg-[#181818] hover:bg-[#252525] flex flex-col hover:transition-transform duration-300">
+    <div className="relative rounded-[18px] p-2.5 bg-white/10 border border-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_16px_rgba(0,0,0,0.25)]">
+      {/* Reflet glossy subtil */}
+      <div className="absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/10 to-transparent pointer-events-none z-10" />
 
-        {/* Top bar */}
-        <div className="flex items-center justify-end px-2 py-2 border-b border-white/20">
-          {grade !== undefined && (
-            <span className="text-xs font-black text-[#F1FAEE] bg-[#E63946] tracking-widest rounded-2xl px-2 py-0.5">
-              #{grade}
-            </span>
-          )}
-        </div>
+      {/* Contenu principal avec dégradé du type */}
+      <div 
+        className="bg-[#1c1c1c] rounded-[10px] flex flex-col items-center relative p-5 gap-2"
+        style={{
+          background: primaryTypeColor 
+            ? `linear-gradient(135deg, #1c1c1c 0%, ${primaryTypeColor}35 100%)`
+            : '#1c1c1c'
+        }}
+      >
+        
+        {/* Numéro badge */}
+        {grade !== undefined && (
+          <span className="absolute top-2 right-2 text-white text-[12px] font-semibold rounded-full px-2 py-0.5 z-20"
+          style={{background: primaryTypeColor}}>
+            #{grade}
+          </span>
+        )}
 
-        {/* Content */}
-        <div className="m-1.5 rounded-lg overflow-hidden">
+        {/* Image du pokémon */}
+        <div className="mt-3">
           {children}
         </div>
 
-        {/* Bottom bar */}
-        <div className="px-2 py-2.5 border-t border-white/20 flex justify-center gap-1 flex-wrap">
-          {types.map((type) => (
-            <span key={type} className="text-xs font-bold  text-[#F1FAEE] tracking-widest rounded-2xl px-2 py-0.5" style={{ backgroundColor: getTypeColor(type) }}>
-              {type}
-            </span>
-          ))}
-        </div>
+        {/* Nom du pokémon */}
+        {pokemonName && (
+          <span 
+            className="text-lg font-semibold"
+            style={{
+              color: primaryTypeColor || "#E63946",
+              textShadow: "0 0 3px rgba(255, 255, 255, 0.8), -1px -1px 0 rgba(255, 255, 255, 0.5), 1px -1px 0 rgba(255, 255, 255, 0.5), -1px 1px 0 rgba(255, 255, 255, 0.5), 1px 1px 0 rgba(255, 255, 255, 0.5)"
+            }}
+          >
+            {pokemonName}
+          </span>
+        )}
+
+        {/* Types */}
+        {types.length > 0 && (
+          <div className="flex gap-1.5 pb-2">
+            {types.map((type) => (
+              <span 
+                key={type} 
+                className="text-white text-[12px] font-semibold rounded-full px-2.5 py-0.5"
+                style={{ backgroundColor: getTypeColor(type) }}
+              >
+                {type}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
