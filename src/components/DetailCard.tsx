@@ -259,7 +259,7 @@ const DetailCard = () => {
 
             {activeTab === 'cards' ? (
               <div className='mt-5'>
-                <TcgCards pokemonId={details?.id} pokemonName={pokemonName} />
+                <TcgCards pokemonId={details?.id} pokemonName={pokemonName} primaryTypeColor={primaryTypeColor} />
               </div>
             ) : (
               <>
