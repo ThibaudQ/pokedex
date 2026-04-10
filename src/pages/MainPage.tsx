@@ -11,6 +11,7 @@ const fetcher = (url: string) => fetch(url).then(res => res.json());
 
 const MainPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
+    const [searchTerm, setSearchTerm] = useState('');
     
     const { data: pokemonResults, isLoading, error } = useSWR(
         'https://pokeapi.co/api/v2/pokemon?limit=2000',
@@ -24,6 +25,7 @@ const MainPage = () => {
 
     const pokemons = pokemonResults?.results?.map((p: { url: string; name: string; }) => ({
         id: extractIdFromUrl(p.url),
+        name: p.name,
     })) || [];
 
     const pokemonsPerPage = 15;
@@ -36,9 +38,14 @@ const MainPage = () => {
         setSearchParams({ page: String(newPage) });
     };
 
-    const totalPages = Math.ceil(pokemons.length / pokemonsPerPage);
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const filteredPokemons = normalizedSearch
+        ? pokemons.filter((pokemon: { id: number; name: string }) => pokemon.name.toLowerCase().includes(normalizedSearch))
+        : pokemons;
+
+    const totalPages = Math.max(1, Math.ceil(filteredPokemons.length / pokemonsPerPage));
     const startIndex = (currentPage - 1) * pokemonsPerPage;
-    const currentPokemons = pokemons.slice(startIndex, startIndex + pokemonsPerPage);
+    const currentPokemons = filteredPokemons.slice(startIndex, startIndex + pokemonsPerPage);
 
     if (error) return <div className='flex items-center justify-center p-5'>Erreur de chargement des pokémons</div>;
     if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement des pokémons...</div>;
@@ -118,16 +125,29 @@ const MainPage = () => {
         
         <div className='min-h-screen flex flex-col relative' style={{ background: "linear-gradient(135deg, #E63946, #F1FAEE)" }}>
             <PokeBallBgLarge />
-            <header className='relative'><Navbar /></header>
+            <header className='relative'>
+                <Navbar
+                    onSearch={(query) => {
+                        setSearchTerm(query);
+                        setCurrentPage(1);
+                    }}
+                />
+            </header>
             <div className=''>
                 {renderPaginationButtons()}
             </div>
             <div className='relative mt-5 font-title'>
                 <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 p-10 gap-8'>
-                    {currentPokemons.map((pokemon: { id: number }) => (
+                    {currentPokemons.map((pokemon: { id: number; name: string }) => (
                         <PokemonCard key={pokemon.id} id={pokemon.id} currentPage={currentPage} />
                     ))}
                 </div>
+
+                {currentPokemons.length === 0 && (
+                    <div className='flex items-center justify-center p-5 text-white font-semibold'>
+                        No Pokemon found for "{searchTerm}".
+                    </div>
+                )}
 
                 <div className=''>
                     {renderPaginationButtons()}

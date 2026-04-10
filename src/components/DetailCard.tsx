@@ -1,11 +1,12 @@
 import '../styles/DetailCard.css'
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, type WheelEvent } from 'react';
 import PokeBallBgLarge from '../assets/PokeBallBgLarge'
 import PokeBallCardBg from '../assets/PokeBallCardBg'
 import TcgCards from './TcgCards';
+import Frame from './Frame';
 import useSWR from 'swr';
-import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse } from '../interfaces/pokemonInterfaces';
+import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonDetails } from '../interfaces/pokemonInterfaces';
 
 const typeColors: Record<string, string> = {
   normal: '#A8A878',
@@ -34,6 +35,58 @@ const getTypeColor = (type: string): string => typeColors[type.toLowerCase()] ||
 
 
 const fetcher = (url: string) => fetch(url).then(res => res.json());
+const EVOLUTIONS_SCROLL_MULTIPLIER = 0.35;
+
+type EvolutionFrameCardProps = {
+  evoId: number | null;
+  evoName: string;
+  evoImage: string;
+  fromPage: number;
+  fallbackPrimaryTypeColor: string;
+  onNavigate: (targetId: number) => void;
+  className?: string;
+};
+
+const EvolutionFrameCard = ({
+  evoId,
+  evoName,
+  evoImage,
+  fallbackPrimaryTypeColor,
+  onNavigate,
+  className = '',
+}: EvolutionFrameCardProps) => {
+  const { data: evoDetails } = useSWR<PokemonDetails>(
+    evoId ? `https://pokeapi.co/api/v2/pokemon/${evoId}` : null,
+    fetcher
+  );
+
+  const evoTypes = evoDetails?.types?.map((type) => type.type.name) ?? [];
+  const evoPrimaryType = evoTypes[0];
+  const evoPrimaryTypeColor = evoPrimaryType ? getTypeColor(evoPrimaryType) : fallbackPrimaryTypeColor;
+
+  return (
+    <button
+      type='button'
+      onClick={() => evoId && onNavigate(evoId)}
+      disabled={!evoId}
+      className={`w-28 md:w-32 transition-transform hover:scale-[1.02] disabled:cursor-not-allowed ${className}`}
+    >
+      <Frame
+        grade={evoId ?? 'N/A'}
+        types={evoTypes}
+        pokemonName={evoName}
+        primaryTypeColor={evoPrimaryTypeColor}
+        size='compact'
+      >
+        <img
+          src={evoImage}
+          alt={evoName}
+          className='h-16 w-16 object-contain md:h-20 md:w-20'
+        />
+      </Frame>
+    </button>
+  );
+};
 
 const DetailCard = () => {
 
@@ -42,6 +95,11 @@ const DetailCard = () => {
   const location = useLocation();
   const fromPage = location.state?.fromPage || 1; 
   const [activeTab, setActiveTab] = useState<'about' | 'cards'>('about');
+
+  const handleEvolutionsWheel = (event: WheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.currentTarget.scrollTop += event.deltaY * EVOLUTIONS_SCROLL_MULTIPLIER;
+  };
 
   const { data: details, error: detailsError, isLoading: detailsLoading } = useSWR(`https://pokeapi.co/api/v2/pokemon/${id}`, fetcher);
 
@@ -149,7 +207,7 @@ const DetailCard = () => {
         <div className='max-w-4xl w-full bg-white rounded-3xl p-5 md:p-10 shadow-lg relative z-10 overflow-hidden'>
           <button
             onClick={() => navigate(`/?page=${fromPage}`)}
-            className='absolute left-1/2 top-3 z-20 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-white shadow-md transition-all hover:scale-105 hover:brightness-110 md:top-4 md:h-10 md:w-10 max-[1023px]:left-4 max-[1023px]:translate-x-0'
+            className='absolute left-1/2 top-3 z-20 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-white shadow-md transition-all hover:scale-105 hover:brightness-110 md:top-4 md:h-10 md:w-10 max-[1023px]:left-4 max-[1023px]:translate-x-0 hover:cursor-pointer'
             style={{ backgroundColor: primaryTypeColor }}
             aria-label="Retour à l'accueil"
           >
@@ -175,7 +233,14 @@ const DetailCard = () => {
             {/* Name-section */}
             <div className='flex flex-col items-center lg:items-baseline gap-1.5 mb-8 ml-5'>
               <div className='flex flex-row gap-1 items-center'>
-                <h1 className='text-xl font-bold'>{pokemonName}</h1>
+                <h1 className='text-xl font-extrabold text-center'
+                style={{
+                  background: primaryTypeColor || "#E63946",
+                  color: 'white',
+                  padding: '0.25rem 0.75rem',
+                  borderRadius: '50px',
+                }}>
+                  {pokemonName}</h1>
                 <span
                   className='text-white text-xs font-bold rounded-full p-5 w-6 h-6 flex items-center justify-center z-10'
                   style={{ backgroundColor: primaryTypeColor }}
@@ -204,33 +269,21 @@ const DetailCard = () => {
             {/* evolutions-section */}
             <div className='flex flex-col mt-5 items-center lg:items-baseline lg:mt-12'>
               <h1 className='text-sm font-bold'>Evolutions</h1>
-              <div className='mt-4 grid grid-cols-[repeat(3,max-content)] gap-x-7 gap-y-6 justify-center lg:justify-start w-full max-w-full'>
+              <div
+                className='max-h-42 md:max-h-45 overflow-y-auto mt-4 flex flex-wrap justify-center gap-x-7 gap-y-6 w-full max-w-full p-2 md:grid md:grid-cols-[repeat(3,max-content)] md:justify-center lg:justify-start'
+                onWheel={handleEvolutionsWheel}
+              >
                   {evolutionItems.map((evo) => (
-                    <button
-                      type='button'
+                    <EvolutionFrameCard
                       key={evo.id ?? evo.name}
-                      onClick={() => evo.id && navigate(`/detail/${evo.id}`, { state: { fromPage } })}
-                      disabled={!evo.id}
-                      className='relative flex flex-col items-center gap-1 p-1.5 w-26 md:w-30 group disabled:cursor-not-allowed'
-                    >
-                      <span className='absolute top-0 right-0 p-4 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center z-10' style={{ backgroundColor: primaryTypeColor }}>
-                        #{evo.id ?? 'N/A'}
-                      </span>
-                      <img
-                        src={evo.image}
-                        alt={evo.name}
-                        className='max-h-20 md:max-h-30 group-hover:scale-110'
-                        style={{ background: `radial-gradient(circle, ${primaryTypeColor} 0%, transparent 75%)` }}
-                      />
-                      <div className='flex flex-row gap-2'>
-                        <p
-                          className='font-bold rounded-2xl py-1 px-3 text-sm lg:text-base'
-                          style={{ background: `radial-gradient(ellipse, ${primaryTypeColor} 0%, transparent 75%)` }}
-                        >
-                          {evo.name}
-                        </p>
-                      </div>
-                    </button>
+                      evoId={evo.id}
+                      evoName={evo.name}
+                      evoImage={evo.image}
+                      fromPage={fromPage}
+                      fallbackPrimaryTypeColor={primaryTypeColor}
+                      onNavigate={(targetId) => navigate(`/detail/${targetId}`, { state: { fromPage } })}
+                      className='hover:cursor-pointer'
+                    />
                   ))}
               </div>
             </div>

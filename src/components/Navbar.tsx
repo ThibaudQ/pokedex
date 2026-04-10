@@ -1,8 +1,13 @@
 import '../styles/Navbar.css'
 import ronflex from '../assets/ronflex.png'
 import mewtwo from '../assets/mewtwo.png'
+import SearchBar from './searchbar';
 
-const Navbar = () => {
+type NavbarProps = {
+    onSearch: (query: string) => void;
+};
+
+const Navbar = ({ onSearch }: NavbarProps) => {
 
     return (
         <div className='flex flex-wrap justify-between items-center p-4 sm:p-6 gap-4'>
@@ -12,11 +17,10 @@ const Navbar = () => {
             </div>
             
             <div className='flex flex-row items-center gap-2 sm:gap-4 w-full sm:w-auto'>
-                <input
-                    type="text"
-                    placeholder="Rechercher..."
-                    className="input input-bordered w-full sm:w-72 text-xs sm:text-base px-2 sm:px-4"
+                <SearchBar 
+                    onSearch={onSearch}
                 />
+                
                 <img src={mewtwo} alt="Mewtwo" className='w-8 h-8 sm:w-20 sm:h-20 lg:w-30 lg:h-30 shrink-0'/>
             </div>
         </div>

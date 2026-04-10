@@ -23,7 +23,6 @@ type TcgApiResponse = {
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) => {
-	const [showCount, setShowCount] = useState(9);
 	const [selectedCard, setSelectedCard] = useState<TcgApiCard | null>(null);
 	const portalRef = useRef<HTMLElement | null>(null);
 
@@ -42,6 +41,7 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 	}, []);
 
 	const normalizedName = pokemonName?.trim().toLowerCase();
+
 	const query = normalizedName ? `name:${normalizedName}` : '';
 	const requestUrl = query
 		? `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(query)}` // encordeURLComponent pour gérer les espaces et caractères spéciaux (ex Mr. Mime) -> name:mr.%20mime
@@ -77,33 +77,41 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 				<p className='mt-1 text-xs text-gray-200'>Cartes trouvees: {cards.length}</p>
 			</div>
 
-			<div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
-				{cards.slice(0, showCount).map((card) => (
-					<div key={card.id} className='overflow-hidden rounded-xl bg-white/80 shadow-sm cursor-pointer hover:shadow-lg transition-shadow' onClick={() => setSelectedCard(card)}>
-						{card.images?.small ? (
-							<img
-								src={card.images.small}
-								alt={`Carte ${pokemonName}`}
-								className='h-full w-full object-cover'
-							/>
-						) : (
-							<div className='flex h-40 items-center justify-center text-xs text-gray-400'>
-								Image indisponible
-							</div>
-						)}
+			<div
+				className='max-h-100 overflow-y-auto rounded-2xl border border-slate-700/70 p-2 pr-1 shadow-[0_10px_20px_rgba(15,23,42,0.2)] '
+				style={{
+					background: primaryTypeColor 
+						? `linear-gradient(135deg, #1c1c1c 0%, ${primaryTypeColor}50 100%)`
+						: '#1c1c1c'
+				}}
+			>
+			<div className='grid grid-cols-2 gap-3 p-2'>
+				{cards.map((card) => (
+					<div
+						key={card.id}
+						className='rounded-xl border border-amber-200/70 bg-slate-900/25 p-1 transition-all hover:scale-105'
+						style={{background: primaryTypeColor}}
+					>
+						<div
+							className='cursor-pointer overflow-hidden rounded-lg bg-white/80 shadow-sm  hover:shadow-lg'
+							onClick={() => setSelectedCard(card)}
+						>
+							{card.images?.small ? (
+								<img
+									src={card.images.small}
+									alt={`Carte ${pokemonName}`}
+									className='h-full w-full object-cover'
+								/>
+							) : (
+								<div className='flex h-40 items-center justify-center text-xs text-gray-400'>
+									Image indisponible
+								</div>
+							)}
+						</div>
 					</div>
 				))}
 			</div>
-
-			{showCount < cards.length && (
-				<button
-					onClick={() => setShowCount(showCount + 9)}
-					className='rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors hover:opacity-80'
-					style={{ backgroundColor: primaryTypeColor }}
-				>
-					+ Show {cards.length - showCount} remaining cards
-				</button>
-			)}
+			</div>
 		</div>
 
 		{/* Modal popup pour afficher l'image en grand */}
