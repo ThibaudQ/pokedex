@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import useSWR from 'swr';
+import { fetcher, tcgApiUrls, tcgSwrOptions } from '../services/tcgApi';
 
 type TcgCardsProps = {
 	pokemonId?: number;
@@ -19,8 +20,6 @@ type TcgApiCard = {
 type TcgApiResponse = {
 	data: TcgApiCard[];
 };
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) => {
 	const [selectedCard, setSelectedCard] = useState<TcgApiCard | null>(null);
@@ -41,16 +40,9 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 	}, []);
 
 	const normalizedName = pokemonName?.trim().toLowerCase();
+	const requestUrl = normalizedName ? tcgApiUrls.cardsByName(normalizedName) : null;
 
-	const query = normalizedName ? `name:${normalizedName}` : '';
-	const requestUrl = query
-		? `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(query)}` // encordeURLComponent pour gérer les espaces et caractères spéciaux (ex Mr. Mime) -> name:mr.%20mime
-		: null;
-
-	const { data, error, isLoading } = useSWR<TcgApiResponse>(requestUrl, fetcher, {
-		revalidateOnFocus: false, // Suggéré par l'IA pour ne pas refetch à chaque changement de fenêtre (pour la limite quotidienne de 1000 requêtes)
-		dedupingInterval: 60000, // Attend 1 minute avant de refaire un autre appel si les requêtes sont similaires (pour éviter les appels redondants lors de la navigation rapide entre les pokémons)
-	});
+	const { data, error, isLoading } = useSWR<TcgApiResponse>(requestUrl, fetcher, tcgSwrOptions);
 
 	if (!normalizedName) {
 		return <div className='mt-4 text-sm text-gray-500'>Nom de Pokemon indisponible.</div>;
@@ -78,7 +70,7 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 			</div>
 
 			<div
-				className='max-h-100 overflow-y-auto rounded-2xl border border-slate-700/70 p-2 pr-1 shadow-[0_10px_20px_rgba(15,23,42,0.2)] '
+				className='max-h-97 overflow-y-auto rounded-2xl border border-slate-700/70 p-2 pr-1 shadow-[0_10px_20px_rgba(15,23,42,0.2)] '
 				style={{
 					background: primaryTypeColor 
 						? `linear-gradient(135deg, #1c1c1c 0%, ${primaryTypeColor}50 100%)`

@@ -1,7 +1,7 @@
 import '../styles/Navbar.css'
 import ronflex from '../assets/ronflex.png'
 import mewtwo from '../assets/mewtwo.png'
-import SearchBar from './searchbar';
+import SearchBar from './Searchbar';
 
 type NavbarProps = {
     onSearch: (query: string) => void;

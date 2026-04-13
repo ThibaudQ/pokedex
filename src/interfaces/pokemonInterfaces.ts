@@ -51,3 +51,13 @@ export interface TypeApiResponse {
   };
 }
 
+export interface MoveVersionGroupDetail {
+  level_learned_at: number;
+  move_learn_method: { name: string };
+}
+
+export interface PokemonMove {
+  move: { name: string };
+  version_group_details: MoveVersionGroupDetail[];
+}
+

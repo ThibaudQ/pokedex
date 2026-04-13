@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { getTypeColor } from "../utils/typeColors";
 
 interface FrameProps {
   children: ReactNode;
@@ -9,29 +10,7 @@ interface FrameProps {
   size?: 'default' | 'compact';
 }
 
-const typeColors: Record<string, string> = {
-  normal: '#A8A878',
-  fire: '#F08030',
-  water: '#6890F0',
-  electric: '#F8D030',
-  grass: '#78C850',
-  ice: '#98D8D8',
-  fighting: '#C03028',
-  poison: '#A040A0',
-  ground: '#E0C068',
-  flying: '#A890F0',
-  psychic: '#F85888',
-  bug: '#A8B820',
-  rock: '#B8A038',
-  ghost: '#705898',
-  dragon: '#7038F8',
-  dark: '#705848',
-  steel: '#B8B8D0',
-  fairy: '#EE99AC',
-};
-
 export default function Frame({ children, grade, types = [], pokemonName, primaryTypeColor, size = 'default' }: FrameProps) {
-  const getTypeColor = (type: string): string => typeColors[type.toLowerCase()] || '#E63946';
   const isCompact = size === 'compact';
   
   return (
@@ -67,7 +46,7 @@ export default function Frame({ children, grade, types = [], pokemonName, primar
         {/* Nom du pokémon */}
         {pokemonName && (
           <span 
-            className={isCompact ? 'text-sm font-semibold' : 'text-lg font-semibold'}
+            className={isCompact ? 'text-sm font-semibold' : 'text-3xl font-semibold'}
             style={{
               color: primaryTypeColor || "#E63946",
               filter: "drop-shadow(0.5px 0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(-0.5px -0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(0.5px -0.5px 0 rgba(0, 0, 0, 0.3)) drop-shadow(-0.5px 0.5px 0 rgba(0, 0, 0, 0.3))"
