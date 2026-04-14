@@ -17,6 +17,8 @@ type AboutTabProps = {
   spAttack: number;
   spDefense: number;
   speed: number;
+  isShiny: boolean;
+  onShinyToggle: () => void;
 };
 
 const AboutTab = ({
@@ -34,12 +36,14 @@ const AboutTab = ({
   spAttack,
   spDefense,
   speed,
+  isShiny,
+  onShinyToggle,
 }: AboutTabProps) => (
   <>
     {/* weaknesses-section */}
-    <div className='flex flex-col gap-5 items-center lg:items-start'>
+    <div className='flex flex-col gap-5 items-center'>
       <h1 className='text-sm font-bold mt-5'>Weaknesses</h1>
-      <div className='flex flex-row flex-wrap gap-2'>
+      <div className='flex flex-row flex-wrap gap-2 justify-center'>
         {weaknesses.map((weakness) => (
           <div
             key={weakness}
@@ -53,18 +57,27 @@ const AboutTab = ({
     </div>
 
     {/* story-section */}
-    <div className='flex flex-col gap-2 items-center lg:items-start'>
+    <div className='flex flex-col gap-2 items-center'>
       <h1 className='text-sm font-bold mt-4'>Story</h1>
       <p className='text-sm text-center'>{story}</p>
     </div>
 
     {/* version-section */}
-    <div className='flex flex-col gap-3 items-center lg:items-start'>
-      <h1 className='text-sm font-bold mt-3'>Versions</h1>
-      <div className='flex flex-row gap-10 mb-2'>
-        <div className='border-orange-500 border-2 rounded-4xl px-4 text-sm'>Normal</div>
-        <div className='text-sm'>Shiny</div>
+    <div className='flex flex-col mb-3 items-center'>
+      <h1 className='text-sm font-bold mt-4'>Versions</h1>
+      <div className='flex felx-row gap-2 pt-2'>
+        <div
+        onClick={onShinyToggle}
+        className='rounded-4xl px-4 py-0.5 text-sm cursor-pointer font-semibold'
+        style={!isShiny ? { backgroundColor: primaryTypeColor, color: 'white' } : { color: '#181818' }}
+      >Normal</div>
+      <div
+        onClick={onShinyToggle}
+        className='rounded-4xl px-4 py-0.5 text-sm cursor-pointer font-semibold'
+        style={isShiny ? { backgroundColor: primaryTypeColor, color: 'white' } : { color: '#181818' }}
+      >Shiny</div>
       </div>
+      
     </div>
 
     <SpecsSection

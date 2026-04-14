@@ -34,9 +34,9 @@ type StatsSectionProps = {
 };
 
 const StatsSection = ({ hp, attack, defense, spAttack, spDefense, speed }: StatsSectionProps) => (
-  <div className='flex flex-col mt-5 mr-5 items-center lg:items-start w-full'>
+  <div className='flex flex-col mt-5 mr-5 items-center w-full'>
     <h1 className='font-bold'>Stats</h1>
-    <div className='flex flex-col gap-3'>
+    <div className='flex flex-col gap-3 pt-2'>
       <StatRow label='HP' value={hp} />
       <StatRow label='Attack' value={attack} />
       <StatRow label='Defense' value={defense} />

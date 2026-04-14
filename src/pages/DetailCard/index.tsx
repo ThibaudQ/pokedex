@@ -8,9 +8,10 @@ import TcgCards from '../../components/TcgCards';
 import EvolutionFrameCard from '../../components/EvolutionFrameCard';
 import AboutTab from './components/AboutTab';
 import MovesTab from './components/MovesTab';
+import GamesTab from './components/GamesTab';
 import { getTypeColor } from '../../utils/typeColors';
 import { fetcher, pokeApiUrls } from '../../services/pokeApi';
-import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonMove } from '../../interfaces/pokemonInterfaces';
+import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonMove, GameIndex } from '../../interfaces/pokemonInterfaces';
 import { EVOLUTIONS_SCROLL_MULTIPLIER } from './constants';
 import type { EvolutionNode, EvolutionItem } from './types';
 
@@ -21,7 +22,8 @@ const DetailCard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const fromPage = location.state?.fromPage || 1;
-  const [activeTab, setActiveTab] = useState<'about' | 'moves' | 'cards'>('about');
+  const [activeTab, setActiveTab] = useState<'about' | 'moves' | 'games'| 'cards'>('about'); 
+  const [isShiny, setIsShiny] = useState(false);
 
   // Gestion du scroll horizontal sur la section des évolutions (scroll vertical par défaut ne convenait pas pour la taille des cards)
   const handleEvolutionsWheel = (event: WheelEvent<HTMLDivElement>) => {
@@ -51,12 +53,13 @@ const DetailCard = () => {
   const pokemonName = details?.name ? details.name.charAt(0).toUpperCase() + details.name.slice(1) : 'Pokémon';
   const pokemonId = details?.id ?? 'N/A';
   const pokemonTypes: string[] = details?.types?.map((t: PokemonType) => t.type.name) ?? [];
-  const pokemonImage = details ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${details.id}.png` : '';
+  const pokemonImage = details ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${isShiny ? 'shiny/' : ''}${details.id}.png` : '';
   const primaryTypeColor = getTypeColor(primaryType ?? 'normal');
 
   // Données supplémentaires
   const pokemonStory = speciesData?.flavor_text_entries?.find((e: FlavorTextEntry) => e.language.name === 'en')?.flavor_text || 'No story available.';
   const pokemonCategory = speciesData?.genera?.find((g: Genus) => g.language.name === 'en')?.genus || 'Unknown';
+  const gameIndices: GameIndex[] = details?.game_indices ?? [];
   const genderRate = speciesData?.gender_rate;
   const genderType =
     genderRate === -1 ? 'genderless' :
@@ -122,9 +125,11 @@ const DetailCard = () => {
     return {
       id: evoId,
       name: species.name.charAt(0).toUpperCase() + species.name.slice(1),
-      image: evoId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${evoId}.png` : '',
+      image: evoId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${isShiny ? 'shiny/' : ''}${evoId}.png` : '',
     };
   });
+
+  
 
   return (
     <div
@@ -156,8 +161,8 @@ const DetailCard = () => {
             <div className='flex flex-col items-center lg:items-baseline gap-1.5 mb-8 ml-5'>
               <div className='flex flex-row gap-1 items-center'>
                 <h1
-                  className='text-xl font-extrabold text-center'
-                  style={{ background: primaryTypeColor, color: 'white', padding: '0.25rem 0.75rem', borderRadius: '50px' }}
+                  className='text-xl font-extrabold text-center rounded-[50px] px-3 py-1'
+                  style={{ background: primaryTypeColor, color: 'white' }}
                 >
                   {pokemonName}
                 </h1>
@@ -224,7 +229,13 @@ const DetailCard = () => {
               >
                 Moves
               </button>
-              <p className='text-gray-500 text-sm hover:font-semibold hover:cursor-pointer'>Episodes</p>
+              <button
+                type='button'
+                onClick={() => setActiveTab('games')}
+                className={`px-2 pb-1 text-sm border-b-2 hover:cursor-pointer ${activeTab === 'games' ? 'border-b-orange-500 font-bold text-[#181818]' : 'border-b-transparent text-gray-500 hover:text-[#181818]'}`}
+              >
+                Games
+              </button>
               <button
                 type='button'
                 onClick={() => setActiveTab('cards')}
@@ -245,6 +256,11 @@ const DetailCard = () => {
                 eggMoves={eggMoves}
                 primaryTypeColor={primaryTypeColor}
               />
+            ) : activeTab === 'games' ? (
+              <GamesTab
+                gameIndices={gameIndices}
+                primaryTypeColor={primaryTypeColor}
+              />
             ) : (
               <AboutTab
                 primaryTypeColor={primaryTypeColor}
@@ -261,6 +277,8 @@ const DetailCard = () => {
                 spAttack={spAttack}
                 spDefense={spDefense}
                 speed={speed}
+                isShiny={isShiny}
+                onShinyToggle={() => setIsShiny((prev) => !prev)}
               />
             )}
           </div>

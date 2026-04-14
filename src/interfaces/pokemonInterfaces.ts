@@ -61,3 +61,9 @@ export interface PokemonMove {
   version_group_details: MoveVersionGroupDetail[];
 }
 
+export interface GameIndex {
+  game_index: number;
+  version: {
+    name: string;
+  };
+}
