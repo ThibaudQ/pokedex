@@ -1,7 +1,6 @@
 import '../../styles/DetailCard.css'
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useState, type WheelEvent } from 'react';
-import useSWR from 'swr';
+import { useState} from 'react';
 import PokeBallBgLarge from '../../assets/PokeBallBgLarge';
 import PokeBallCardBg from '../../assets/PokeBallCardBg';
 import TcgCards from '../../components/TcgCards';
@@ -10,10 +9,10 @@ import AboutTab from './components/AboutTab';
 import MovesTab from './components/MovesTab';
 import GamesTab from './components/GamesTab';
 import { getTypeColor } from '../../utils/typeColors';
-import { fetcher, pokeApiUrls } from '../../services/pokeApi';
-import type { PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonMove, GameIndex } from '../../interfaces/pokemonInterfaces';
-import { EVOLUTIONS_SCROLL_MULTIPLIER } from './constants';
 import type { EvolutionNode, EvolutionItem } from './types';
+import { usePokemonDetails } from './hooks/usePokemonDetails';
+import { useEvolutionsScroll } from './hooks/useEvolutionScroll';
+import { collectEvolutionSpecies, getIdFromSpeciesUrl, processMoves } from './utils';
 
 // toutes les const pourront êtres transformées en hooks plus tard pour pratiquer
 
@@ -25,99 +24,24 @@ const DetailCard = () => {
   const [activeTab, setActiveTab] = useState<'about' | 'moves' | 'games'| 'cards'>('about'); 
   const [isShiny, setIsShiny] = useState(false);
 
-  // Gestion du scroll horizontal sur la section des évolutions (scroll vertical par défaut ne convenait pas pour la taille des cards)
-  const handleEvolutionsWheel = (event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.currentTarget.scrollTop += event.deltaY * EVOLUTIONS_SCROLL_MULTIPLIER;
-  };
+  // Gestion du scroll sur la section des évolutions avec listener non-passif (requis pour que preventDefault() fonctionne)
+  const evolutionsRef = useEvolutionsScroll();
 
-  // appels API en relation avec pokeApi
-  const { data: details, error: detailsError, isLoading: detailsLoading } = useSWR(pokeApiUrls.pokemon(id!), fetcher);
-  const { data: speciesData } = useSWR(details ? pokeApiUrls.species(details.id) : null, fetcher);
-  const { data: evolutionData, error: evolutionError, isLoading: evolutionLoading } = useSWR(
-    speciesData?.evolution_chain?.url ?? null,
-    fetcher
-  );
-  const primaryType = details?.types?.[0]?.type.name;
-  const { data: weaknessData } = useSWR<TypeApiResponse>(
-    primaryType ? pokeApiUrls.type(primaryType) : null,
-    fetcher
-  );
+  
+  // Hook personnalisé avec tous les détails du pokémon et les calculs pour les données dérivées 
 
-  if (detailsError) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
-  if (detailsLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>;
+  const { error, isLoading, evolutionError, evolutionLoading, details, evolutionData, pokemonId, pokemonName, pokemonTypes, primaryTypeColor, pokemonStory, pokemonCategory, genderType, pokemonHeight, pokemonWeight, pokemonAbilities, pokemonWeaknesses, hp, attack, defense, spAttack, spDefense, speed, rawMoves, gameIndices } = usePokemonDetails(id ?? '');
+
+  if (error) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
+  if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>;
   if (evolutionError) return <div className='flex items-center justify-center p-5'>Erreur de chargement des évolutions</div>;
   if (evolutionLoading) return <div className='flex items-center justify-center p-5'>Chargement des évolutions...</div>;
 
-  // Données Pokemon
-  const pokemonName = details?.name ? details.name.charAt(0).toUpperCase() + details.name.slice(1) : 'Pokémon';
-  const pokemonId = details?.id ?? 'N/A';
-  const pokemonTypes: string[] = details?.types?.map((t: PokemonType) => t.type.name) ?? [];
+
+  // dépend de isShiny donc pas dans le usePokemonDetails
   const pokemonImage = details ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${isShiny ? 'shiny/' : ''}${details.id}.png` : '';
-  const primaryTypeColor = getTypeColor(primaryType ?? 'normal');
 
-  // Données supplémentaires
-  const pokemonStory = speciesData?.flavor_text_entries?.find((e: FlavorTextEntry) => e.language.name === 'en')?.flavor_text || 'No story available.';
-  const pokemonCategory = speciesData?.genera?.find((g: Genus) => g.language.name === 'en')?.genus || 'Unknown';
-  const gameIndices: GameIndex[] = details?.game_indices ?? [];
-  const genderRate = speciesData?.gender_rate;
-  const genderType =
-    genderRate === -1 ? 'genderless' :
-    genderRate === 0 ? 'male' :
-    genderRate === 8 ? 'female' : 'mixed';
-
-  // Poids et taille sont en hectomètres et hectogrammes dans l'API, on convertit en mètres et kilogrammes (/10)
-  const pokemonHeight = details?.height ? (details.height / 10).toFixed(1) : '0';
-  const pokemonWeight = details?.weight ? (details.weight / 10).toFixed(1) : '0';
-  const pokemonAbilities = details?.abilities?.map((a: PokemonAbility) => a.ability.name).join(', ') || 'Unknown';
-
-  // Fonction utilitaire pour récupérer la valeur d'une stat par son nom
-  const getStat = (name: string) => details?.stats?.find((s: PokemonStat) => s.stat.name === name)?.base_stat || 0;
-  const hp = getStat('hp');
-  const attack = getStat('attack');
-  const defense = getStat('defense');
-  const spAttack = getStat('special-attack');
-  const spDefense = getStat('special-defense');
-  const speed = getStat('speed');
-
-  // Types weakness
-  const pokemonWeaknesses = weaknessData?.damage_relations?.double_damage_from?.map((t) => t.name) || [];
-
-  // Tous les moves bruts (chacun contient le nom + comment/quand ils s'apprennent selon le jeu)
-  const rawMoves: PokemonMove[] = details?.moves ?? [];
-
-  // Moves appris en montant de niveau : on garde le dernier jeu (= le plus récent), triés par niveau croissant
-  const levelUpMoves = rawMoves
-    .map((m) => {
-      const levelUpDetails = m.version_group_details.filter((d) => d.move_learn_method.name === 'level-up');
-      if (levelUpDetails.length === 0) return null;
-      return { name: m.move.name, level: levelUpDetails[levelUpDetails.length - 1].level_learned_at };
-    })
-    .filter((m): m is { name: string; level: number } => m !== null)
-    .sort((a, b) => a.level - b.level);
-
-  // Moves appris via CT/CS (Technical/Hidden Machine)
-  const tmMoves = rawMoves
-    .filter((m) => m.version_group_details.some((d) => d.move_learn_method.name === 'machine'))
-    .map((m) => ({ name: m.move.name }));
-
-  // Moves transmis par les parents lors de l'éclosion d'un œuf
-  const eggMoves = rawMoves
-    .filter((m) => m.version_group_details.some((d) => d.move_learn_method.name === 'egg'))
-    .map((m) => ({ name: m.move.name }));
-
-  // Parcourt la chaîne d'évolution pour récupérer toutes les espèces (nom + url)
-  const collectEvolutionSpecies = (node?: EvolutionNode): Array<{ name: string; url: string }> => {
-    if (!node) return [];
-    return [node.species, ...node.evolves_to.flatMap(collectEvolutionSpecies)];
-  };
-
-  // Extrait l'ID numérique depuis l'URL d'une espèce (ex: ".../pokemon-species/1/" → 1)
-  const getIdFromSpeciesUrl = (url: string): number | null => {
-    const parts = url.split('/').filter(Boolean);
-    const value = Number(parts[parts.length - 1]);
-    return Number.isFinite(value) ? value : null;
-  };
+  const { levelUpMoves, tmMoves, eggMoves } = processMoves(rawMoves);
 
   // Liste finale des évolutions avec id, nom formaté et URL de l'image
   const evolutionItems: EvolutionItem[] = collectEvolutionSpecies(evolutionData?.chain as EvolutionNode | undefined).map((species) => {
@@ -192,7 +116,7 @@ const DetailCard = () => {
               <h1 className='text-sm font-bold pl-2.5'>Evolutions</h1>
               <div
                 className='max-h-42 md:max-h-45 overflow-y-auto mt-4 flex flex-wrap justify-center gap-x-7 gap-y-6 w-full max-w-full p-2 md:grid md:grid-cols-[repeat(3,max-content)] md:justify-center lg:justify-start'
-                onWheel={handleEvolutionsWheel}
+                ref={evolutionsRef}
               >
                 {evolutionItems.map((evo) => (
                   <EvolutionFrameCard

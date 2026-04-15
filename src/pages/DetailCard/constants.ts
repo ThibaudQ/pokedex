@@ -1,1 +1,0 @@
-export const EVOLUTIONS_SCROLL_MULTIPLIER = 0.35;
