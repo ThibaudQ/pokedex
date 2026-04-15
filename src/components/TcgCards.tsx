@@ -124,7 +124,7 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 				>
 					<div className='relative' onClick={(e) => e.stopPropagation()}>
 						{selectedCard.images?.large ? (
-							<img src={selectedCard.images.large} alt='Carte TCG agrandi' className='max-h-[85vh] w-auto rounded-lg' />
+							<img src={selectedCard.images.large} alt='Carte TCG agrandie' className='max-h-[85vh] w-auto rounded-lg' />
 						) : (
 							<div className='flex h-96 w-60 items-center justify-center rounded-lg bg-gray-200 text-gray-500'>
 								Image indisponible

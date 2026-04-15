@@ -41,9 +41,9 @@ const MovesTab = ({ levelUpMoves, tmMoves, eggMoves, primaryTypeColor }: MovesTa
 
     {/* TM / HM */}
     {tmMoves.length > 0 && (
-      <div className='max-h-52 overflow-y-auto flex flex-col items-center w-full'>
+      <div className=' flex flex-col items-center w-full'>
         <h2 className='text-sm font-bold mb-2'>Technichal Machine / Hidden Machine</h2>
-        <div className='flex flex-wrap gap-1.5 justify-center'>
+        <div className='max-h-44 overflow-y-auto flex flex-wrap gap-1.5 justify-center'>
           {tmMoves.map((move) => (
             <span
               key={move.name}
@@ -59,9 +59,9 @@ const MovesTab = ({ levelUpMoves, tmMoves, eggMoves, primaryTypeColor }: MovesTa
 
     {/* Egg Moves */}
     {eggMoves.length > 0 && (
-      <div className='max-h-38 overflow-y-auto flex flex-col items-center w-full'>
+      <div className=' flex flex-col items-center w-full'>
         <h2 className='text-sm font-bold mb-2'>Egg Moves</h2>
-        <div className='flex flex-wrap gap-1.5 justify-center'>
+        <div className='max-h-38 overflow-y-auto flex flex-wrap gap-1.5 justify-center'>
           {eggMoves.map((move) => (
             <span
               key={move.name}

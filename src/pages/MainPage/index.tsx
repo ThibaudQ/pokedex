@@ -65,7 +65,7 @@ const MainPage = () => {
             <PaginationControls currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
 
             <div className='relative mt-5 font-title'>
-                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 p-10 gap-8'>
+                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 p-10 gap-8'>
                     {currentPokemons.map((pokemon: { id: number; name: string }) => (
                         <PokemonCard key={pokemon.id} id={pokemon.id} currentPage={currentPage} />
                     ))}
