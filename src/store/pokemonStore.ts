@@ -1,10 +1,11 @@
 import {create} from 'zustand';
+import type { PokemonDetailsCache } from '../interfaces/pokemonInterfaces';
 
 
 type PokemonStore = {
-    cache: Record<number, unknown>;
-    setCache: (id: number, data: unknown) => void;
-    getCache: (id: number) => unknown;
+    cache: Record<number, PokemonDetailsCache>;
+    setCache: (id: number, data: PokemonDetailsCache) => void;
+    getCache: (id: number) => PokemonDetailsCache | undefined;
 };
 
 export const usePokemonStore = create<PokemonStore>((set, get) => ({

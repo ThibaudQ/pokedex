@@ -67,3 +67,32 @@ export interface GameIndex {
     name: string;
   };
 }
+
+export interface PokemonDetailsCache {
+  error: unknown;
+  isLoading: boolean;
+  evolutionError: unknown;
+  evolutionLoading: boolean;
+  details: unknown;
+  evolutionData: unknown;
+  rawMoves: PokemonMove[];
+  gameIndices: GameIndex[];
+  pokemonName: string;
+  pokemonId: number | 'N/A';
+  pokemonTypes: string[];
+  primaryType: string | undefined;
+  primaryTypeColor: string;
+  pokemonStory: string;
+  pokemonCategory: string;
+  genderType: 'male' | 'female' | 'mixed' | 'genderless';
+  pokemonHeight: string;
+  pokemonWeight: string;
+  pokemonAbilities: string;
+  pokemonWeaknesses: string[];
+  hp: number;
+  attack: number;
+  defense: number;
+  spAttack: number;
+  spDefense: number;
+  speed: number;
+}

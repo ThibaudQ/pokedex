@@ -1,18 +1,30 @@
+import { useEffect } from 'react';
 import useSWR from 'swr';
 import { fetcher, pokeApiUrls } from '../../../services/pokeApi';
 import { getTypeColor } from '../../../utils/typeColors';
+import { usePokemonStore } from '../../../store/pokemonStore';
 import type {PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonMove, GameIndex} from '../../../interfaces/pokemonInterfaces';
 
 export const usePokemonDetails = (id: string) => {
-  const { data: details, error, isLoading } = useSWR(pokeApiUrls.pokemon(id), fetcher);
-  const { data: speciesData } = useSWR(details ? pokeApiUrls.species(details.id) : null, fetcher);
+  const { getCache, setCache } = usePokemonStore();
+  const numericId = Number(id);
+  const cached = getCache(numericId);
+
+  const { data: details, error, isLoading } = useSWR(
+    cached ? null : pokeApiUrls.pokemon(id),
+    fetcher
+  );
+  const { data: speciesData } = useSWR(
+    cached ? null : (details ? pokeApiUrls.species(details.id) : null),
+    fetcher
+  );
   const { data: evolutionData, error: evolutionError, isLoading: evolutionLoading } = useSWR(
-    speciesData?.evolution_chain?.url ?? null,
+    cached ? null : (speciesData?.evolution_chain?.url ?? null),
     fetcher
   );
   const primaryType = details?.types?.[0]?.type.name;
   const { data: weaknessData } = useSWR<TypeApiResponse>(
-    primaryType ? pokeApiUrls.type(primaryType) : null,
+    cached ? null : (primaryType ? pokeApiUrls.type(primaryType) : null),
     fetcher
   );
 
@@ -53,6 +65,42 @@ export const usePokemonDetails = (id: string) => {
   // Moves bruts + jeux
   const rawMoves: PokemonMove[] = details?.moves ?? [];
   const gameIndices: GameIndex[] = details?.game_indices ?? [];
+
+  useEffect(() => {
+    if (!cached && details && speciesData && evolutionData && weaknessData) {
+      setCache(numericId, {
+        error,
+        isLoading: false,
+        evolutionError,
+        evolutionLoading: false,
+        details,
+        evolutionData,
+        rawMoves,
+        gameIndices,
+        pokemonName,
+        pokemonId,
+        pokemonTypes,
+        primaryType,
+        primaryTypeColor,
+        pokemonStory,
+        pokemonCategory,
+        genderType: genderType as 'male' | 'female' | 'mixed' | 'genderless',
+        pokemonHeight,
+        pokemonWeight,
+        pokemonAbilities,
+        pokemonWeaknesses,
+        hp: getStat('hp'),
+        attack: getStat('attack'),
+        defense: getStat('defense'),
+        spAttack: getStat('special-attack'),
+        spDefense: getStat('special-defense'),
+        speed: getStat('speed'),
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [details, speciesData, evolutionData, weaknessData]);
+
+  if (cached) return cached;
 
   return {
     // États SWR
