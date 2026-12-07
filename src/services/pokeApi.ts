@@ -1,6 +1,6 @@
 const BASE = 'https://pokeapi.co/api/v2';
 
-export const fetcher = (url: string) => fetch(url).then((res) => res.json());
+export { fetcher } from './fetcher';
 
 export const pokeApiUrls = {
   pokemonList: (limit: number) => `${BASE}/pokemon?limit=${limit}`,
