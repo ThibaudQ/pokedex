@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useState} from 'react';
 import PokeBallBgLarge from '../../assets/PokeBallBgLarge';
 import PokeBallCardBg from '../../assets/PokeBallCardBg';
+import MessagePage from '../../components/MessagePage';
 import TcgCards from '../../components/TcgCards';
 import EvolutionFrameCard from '../../components/EvolutionFrameCard';
 import AboutTab from './components/AboutTab';
@@ -32,7 +33,16 @@ const DetailCard = () => {
 
   const { error, isLoading, evolutionError, evolutionLoading, details, evolutionData, pokemonId, pokemonName, pokemonTypes, primaryTypeColor, pokemonStory, pokemonCategory, genderType, pokemonHeight, pokemonWeight, pokemonAbilities, pokemonWeaknesses, hp, attack, defense, spAttack, spDefense, speed, rawMoves, gameIndices } = usePokemonDetails(id ?? '');
 
-  if (error) return <div className='flex items-center justify-center p-5'>Erreur de chargement</div>;
+  if (error) {
+    const notFound = error instanceof Error && error.message === 'HTTP 404';
+    return (
+      <MessagePage
+        title={notFound ? 'Pokémon not found' : 'Loading error'}
+        message={notFound ? 'This Pokémon does not exist.' : 'Please try again in a moment.'}
+        backTo={`/?page=${fromPage}`}
+      />
+    );
+  }
   if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement...</div>;
   if (evolutionError) return <div className='flex items-center justify-center p-5'>Erreur de chargement des évolutions</div>;
   if (evolutionLoading) return <div className='flex items-center justify-center p-5'>Chargement des évolutions...</div>;
@@ -40,6 +50,9 @@ const DetailCard = () => {
 
   // dépend de isShiny donc pas dans le usePokemonDetails
   const pokemonImage = details ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${isShiny ? 'shiny/' : ''}${details.id}.png` : '';
+
+  // Numéro de l'espèce : une forme spéciale (ex: méga, id 10034) partage les cartes de son espèce (6)
+  const pokedexNumber = details?.species?.url ? getIdFromSpeciesUrl(details.species.url) : null;
 
   const { levelUpMoves, tmMoves, eggMoves } = processMoves(rawMoves);
 
@@ -171,7 +184,7 @@ const DetailCard = () => {
 
             {activeTab === 'cards' ? (
               <div className='mt-5'>
-                <TcgCards pokemonId={details?.id} pokemonName={pokemonName} primaryTypeColor={primaryTypeColor} />
+                <TcgCards pokedexNumber={pokedexNumber} pokemonName={pokemonName} primaryTypeColor={primaryTypeColor} />
               </div>
             ) : activeTab === 'moves' ? (
               <MovesTab

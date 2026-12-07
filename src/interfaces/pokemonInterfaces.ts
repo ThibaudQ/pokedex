@@ -48,6 +48,8 @@ export interface NamedApiResource {
 export interface TypeApiResponse {
   damage_relations: {
     double_damage_from: NamedApiResource[];
+    half_damage_from: NamedApiResource[];
+    no_damage_from: NamedApiResource[];
   };
 }
 

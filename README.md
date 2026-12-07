@@ -2,6 +2,8 @@
 
 A responsive Pokédex built with React and TypeScript. Browse and search every Pokémon, then open one to see its stats, evolutions, moves, games and trading cards.
 
+**[Live demo](https://pokedex-xi-umber-84.vercel.app/)**
+
 ![Pokédex home page](docs/home.png)
 
 ![Pokémon detail page](docs/detail.png)

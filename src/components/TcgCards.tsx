@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { fetcher, tcgApiUrls, tcgSwrOptions } from '../services/tcgApi';
 
 type TcgCardsProps = {
-	pokemonId?: number;
+	pokedexNumber?: number | null;
 	pokemonName?: string;
 	primaryTypeColor?: string;
 };
@@ -21,7 +21,7 @@ type TcgApiResponse = {
 	data: TcgApiCard[];
 };
 
-const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) => {
+const TcgCards = ({ pokedexNumber, pokemonName, primaryTypeColor }: TcgCardsProps) => {
 	const [selectedCard, setSelectedCard] = useState<TcgApiCard | null>(null);
 	const portalRef = useRef<HTMLElement | null>(null);
 
@@ -39,13 +39,12 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 		};
 	}, []);
 
-	const normalizedName = pokemonName?.trim().toLowerCase();
-	const requestUrl = normalizedName ? tcgApiUrls.cardsByName(normalizedName) : null;
+	const requestUrl = pokedexNumber ? tcgApiUrls.cardsByPokedexNumber(pokedexNumber) : null;
 
 	const { data, error, isLoading } = useSWR<TcgApiResponse>(requestUrl, fetcher, tcgSwrOptions);
 
-	if (!normalizedName) {
-		return <div className='mt-4 text-sm text-gray-500'>Nom de Pokemon indisponible.</div>;
+	if (!requestUrl) {
+		return <div className='mt-4 text-sm text-gray-500'>Numéro de Pokédex indisponible.</div>;
 	}
 
 	if (error) {
@@ -65,7 +64,7 @@ const TcgCards = ({ pokemonId, pokemonName, primaryTypeColor }: TcgCardsProps) =
 			style={{backgroundColor: primaryTypeColor }}>
 				<h2 className='text-sm font-bold text-white'>TCG Cards</h2>
 				<p className='mt-1 text-xs text-white'>Pokemon: {pokemonName}</p>
-				<p className='mt-1 text-xs text-gray-200'>Pokemon ID: {pokemonId ?? 'N/A'}</p>
+				<p className='mt-1 text-xs text-gray-200'>Pokédex No. {pokedexNumber}</p>
 				<p className='mt-1 text-xs text-gray-200'>Cartes trouvees: {cards.length}</p>
 			</div>
 

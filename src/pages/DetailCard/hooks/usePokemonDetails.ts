@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import useSWR from 'swr';
 import { fetcher, pokeApiUrls } from '../../../services/pokeApi';
 import { getTypeColor } from '../../../utils/typeColors';
+import { computeWeaknesses, cleanFlavorText } from '../utils';
 import { usePokemonStore } from '../../../store/pokemonStore';
 import type {PokemonAbility, PokemonType, PokemonStat, FlavorTextEntry, Genus, TypeApiResponse, PokemonMove, GameIndex} from '../../../interfaces/pokemonInterfaces';
 
@@ -14,8 +15,9 @@ export const usePokemonDetails = (id: string) => {
     cached ? null : pokeApiUrls.pokemon(id),
     fetcher
   );
+  // L'URL vient de l'API : les formes spéciales (méga, etc.) n'ont pas le même id que leur espèce
   const { data: speciesData } = useSWR(
-    cached ? null : (details ? pokeApiUrls.species(details.id) : null),
+    cached ? null : (details?.species?.url ?? null),
     fetcher
   );
   const { data: evolutionData, error: evolutionError, isLoading: evolutionLoading } = useSWR(
@@ -23,9 +25,10 @@ export const usePokemonDetails = (id: string) => {
     fetcher
   );
   const primaryType = details?.types?.[0]?.type.name;
-  const { data: weaknessData } = useSWR<TypeApiResponse>(
-    cached ? null : (primaryType ? pokeApiUrls.type(primaryType) : null),
-    fetcher
+  const typeUrls: string[] = details?.types?.map((t: PokemonType) => pokeApiUrls.type(t.type.name)) ?? [];
+  const { data: weaknessData } = useSWR<TypeApiResponse[]>(
+    cached || typeUrls.length === 0 ? null : typeUrls,
+    (urls: string[]) => Promise.all(urls.map(fetcher))
   );
 
   // Données Pokemon
@@ -37,9 +40,8 @@ export const usePokemonDetails = (id: string) => {
   const primaryTypeColor = getTypeColor(primaryType ?? 'normal');
 
   // Données espèce
-  const pokemonStory =
-    speciesData?.flavor_text_entries?.find((e: FlavorTextEntry) => e.language.name === 'en')?.flavor_text ||
-    'No story available.';
+  const flavorText = speciesData?.flavor_text_entries?.find((e: FlavorTextEntry) => e.language.name === 'en')?.flavor_text;
+  const pokemonStory = flavorText ? cleanFlavorText(flavorText) : 'No story available.';
   const pokemonCategory =
     speciesData?.genera?.find((g: Genus) => g.language.name === 'en')?.genus || 'Unknown';
   const genderRate = speciesData?.gender_rate;
@@ -59,8 +61,7 @@ export const usePokemonDetails = (id: string) => {
     details?.stats?.find((s: PokemonStat) => s.stat.name === name)?.base_stat || 0;
 
   // Faiblesses
-  const pokemonWeaknesses =
-    weaknessData?.damage_relations?.double_damage_from?.map((t) => t.name) || [];
+  const pokemonWeaknesses = weaknessData ? computeWeaknesses(weaknessData) : [];
 
   // Moves bruts + jeux
   const rawMoves: PokemonMove[] = details?.moves ?? [];

@@ -1,4 +1,4 @@
-import type { PokemonMove } from "../../interfaces/pokemonInterfaces";
+import type { PokemonMove, TypeApiResponse } from "../../interfaces/pokemonInterfaces";
 import type { EvolutionNode } from "./types";
 
 export const collectEvolutionSpecies = (node?: EvolutionNode): Array<{ name: string; url: string }> => {
@@ -10,6 +10,24 @@ export const getIdFromSpeciesUrl = (url: string): number | null => {
   const value = Number(parts[parts.length - 1]);
   return Number.isFinite(value) ? value : null;
 };
+
+// Multiplie les dégâts reçus de chaque type : une résistance ou une immunité peut annuler une faiblesse
+export const computeWeaknesses = (types: TypeApiResponse[]): string[] => {
+  const multipliers: Record<string, number> = {};
+  const apply = (relations: { name: string }[], factor: number) =>
+    relations.forEach(({ name }) => { multipliers[name] = (multipliers[name] ?? 1) * factor; });
+
+  types.forEach(({ damage_relations }) => {
+    apply(damage_relations.double_damage_from, 2);
+    apply(damage_relations.half_damage_from, 0.5);
+    apply(damage_relations.no_damage_from, 0);
+  });
+
+  return Object.keys(multipliers).filter((name) => multipliers[name] > 1);
+};
+
+// Les textes de PokéAPI contiennent des sauts de page/ligne et des césures issus des jeux
+export const cleanFlavorText = (text: string) => text.replace(/\u00ad\s*/g, '').replace(/\s+/g, ' ').trim();
 
 export const processMoves = (rawMoves: PokemonMove[]) => ({
     levelUpMoves : rawMoves

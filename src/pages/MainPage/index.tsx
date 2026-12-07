@@ -12,20 +12,11 @@ import { POKEMONS_PER_PAGE, POKEMON_FETCH_LIMIT } from './constants';
 const MainPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [searchTerm, setSearchTerm] = useState('');
-    const [currentPage, setCurrentPageState] = useState(
-        parseInt(searchParams.get('page') || '1', 10)
-    );
 
     const { data: pokemonResults, isLoading, error } = useSWR(
         pokeApiUrls.pokemonList(POKEMON_FETCH_LIMIT),
         fetcher
     );
-
-    const setCurrentPage = (page: number | ((prev: number) => number)) => {
-        const newPage = typeof page === 'function' ? page(currentPage) : page;
-        setCurrentPageState(newPage);
-        setSearchParams({ page: String(newPage) });
-    };
 
     if (error) return <div className='flex items-center justify-center p-5'>Erreur de chargement des pokémons</div>;
     if (isLoading) return <div className='flex items-center justify-center p-5'>Chargement des pokémons...</div>;
@@ -46,6 +37,14 @@ const MainPage = () => {
         : pokemons;
 
     const totalPages = Math.max(1, Math.ceil(filteredPokemons.length / POKEMONS_PER_PAGE));
+    // L'URL est la source de vérité ; une page invalide est ramenée entre 1 et totalPages
+    const requestedPage = parseInt(searchParams.get('page') ?? '1', 10) || 1;
+    const currentPage = Math.min(Math.max(requestedPage, 1), totalPages);
+    const setCurrentPage = (page: number | ((prev: number) => number)) => {
+        const newPage = typeof page === 'function' ? page(currentPage) : page;
+        setSearchParams({ page: String(newPage) });
+    };
+
     const startIndex = (currentPage - 1) * POKEMONS_PER_PAGE;
     const currentPokemons = filteredPokemons.slice(startIndex, startIndex + POKEMONS_PER_PAGE);
 
